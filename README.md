@@ -22,11 +22,11 @@
 </p>
 
 <p>
-  <strong>Zhuohang&nbsp;Li</strong><sup>1,*</sup>,
-  <strong>Yiding&nbsp;Ma</strong><sup>1,*</sup>,
-  <strong>Yu&nbsp;Shang</strong><sup>1,*,†</sup>,
-  <strong>Lei&nbsp;Jin</strong><sup>1,*</sup>,
-  <strong>Shengyuan&nbsp;Wang</strong><sup>1,*</sup>,
+  Zhuohang&nbsp;Li<sup>1,*</sup>,
+  Yiding&nbsp;Ma<sup>1,*</sup>,
+  Yu&nbsp;Shang<sup>1,*,†</sup>,
+  Lei&nbsp;Jin<sup>1,*</sup>,
+  Shengyuan&nbsp;Wang<sup>1,*</sup>,
   Jianjie&nbsp;Fang<sup>1</sup>,
   Zhaolu&nbsp;Wang<sup>5</sup>,<br/>
   Xvyuan&nbsp;Liu<sup>1</sup>,
@@ -49,8 +49,8 @@
   Tat-Seng&nbsp;Chua<sup>10</sup>,
   Xin&nbsp;Wang<sup>1</sup>,
   Wenwu&nbsp;Zhu<sup>1</sup>,
-  <strong>Chen&nbsp;Gao</strong><sup>1,‡</sup>,
-  <strong>Yong&nbsp;Li</strong><sup>1,‡</sup>
+  Chen&nbsp;Gao<sup>1,‡</sup>,
+  Yong&nbsp;Li<sup>1,‡</sup>
 </p>
 
 <sub>* Equal contribution &nbsp;&nbsp; † Project leader &nbsp;&nbsp; ‡ Corresponding author</sub>
