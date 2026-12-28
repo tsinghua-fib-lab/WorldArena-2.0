@@ -13,8 +13,8 @@
 
 <div align="center">
 
-[![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![简体中文](https://img.shields.io/badge/语言-简体中文-red.svg)](README.zh-CN.md)
+[![English](https://img.shields.io/badge/lang-English-blue.svg)](README_rlinf.md)
+[![简体中文](https://img.shields.io/badge/语言-简体中文-red.svg)](README_rlinf.zh-CN.md)
 
 </div>
 
@@ -44,7 +44,7 @@ export T5_MODEL_PATH=/path/to/t5-base
 export ROBOTWIN_PATH=/path/to/RoboTwin
 ```
 
-世界模型训练和接入流程见 [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md)。
+世界模型训练和接入流程见 [`README.md`](README.md)。
 
 ## 最新动态
 - [2026/06] 🔥 RLinf 现在已经支持强化学习微调 [GR00T-N1.6](https://github.com/NVIDIA/Isaac-GR00T)！文档：[RL on GR00T-N1.6](https://rlinf.readthedocs.io/zh-cn/latest/rst_source/examples/embodied/gr00t.html)。

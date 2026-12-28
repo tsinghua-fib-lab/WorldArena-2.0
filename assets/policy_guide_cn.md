@@ -266,25 +266,16 @@ class Policy:
 
 ### 4.3 启动示例策略
 
-`track3_example/` 目录下已提供启动脚本 `start_policy_worker.sh`：
+请先按第九节安装依赖，下列命令均从仓库根目录运行。可将第 4.1 或 4.2 节的示例分别保存为 `dummy_policy_agilex.py` 或 `dummy_policy_franka.py` 进行本地调试。正式评测时，请将 `POLICY_FILE` 设为自己的策略文件相对仓库根目录的路径，将 `HUB_POLICY_URL` 设为主办方提供的完整地址，将 `POLICY_ID` 设为分配的 Worker Key。
+
+通过[策略入口](../real_world_benchmark/serve_policy_worldarena.py)启动 Worker。目录结构详见[接入指南](../real_world_benchmark/README_zh.md)。
 
 ```bash
-cd track3_example
-bash start_policy_worker.sh
+python -m real_world_benchmark.serve_policy_worldarena \
+  "${POLICY_FILE:?Set POLICY_FILE to your policy file}" \
+  --hub-url "${HUB_POLICY_URL:?Set the full Hub URL ending in /policy}" \
+  --worker-key "${POLICY_ID:?Set your assigned worker key}"
 ```
-
-或手动执行：
-
-```bash
-export PYTHONPATH="${PYTHONPATH}:$(pwd)"
-
-python serve_policy_worldarena.py \
-  ./dummy_policy.py \
-  --hub-url <PENDING_HUB_GATEWAY_URL>/policy \
-  --worker-key <PENDING_POLICY_ID>
-```
-
-其中 `<PENDING_POLICY_ID>` 必须与我方机器 B 的 `benchmark_runner` 配置一致。请使用与分配平台动作格式匹配的示例策略。
 
 ---
 
@@ -310,20 +301,7 @@ python serve_policy_worldarena.py \
 
 ## 七、需要保持运行的服务
 
-外部团队机器 A 上只需挂起一个进程。在 `track3_example/` 目录下直接运行：
-
-```bash
-bash start_policy_worker.sh
-```
-
-或手动执行：
-
-```bash
-python serve_policy_worldarena.py \
-  ./dummy_policy.py \
-  --hub-url <PENDING_HUB_GATEWAY_URL>/policy \
-  --worker-key <PENDING_POLICY_ID>
-```
+评测期间，请在机器 A 上保持第 4.3 节启动的策略 Worker 运行。
 
 该进程需要：
 - 向 Hub 注册
@@ -333,25 +311,15 @@ python serve_policy_worldarena.py \
 
 **不需要**开放 A 机器的入站端口，所有通信都是 A 主动出站到 Hub。
 
-### 7.1 本地自查：启动虚拟 Hub（机器 B）
+### 7.1 本地策略自查
 
-如需在本地模拟机器 B 的 Hub 进行自查或调试，可在 `track3_example/` 目录下启动本地虚拟 Hub：
-
-```bash
-bash start_hub.sh
-```
-
-默认监听：
-- policy 端口：`127.0.0.1:18000`
-- robot 端口：`127.0.0.1:19000`
-
-然后在另一个终端让策略 Worker 接入本地 Hub：
+可在仓库根目录用[策略模板](../real_world_benchmark/examples/policy_template/policy.py)和模拟观测检查推理接口。此命令不连接 Hub 或真机。
 
 ```bash
-export HUB_GATEWAY_URL=http://127.0.0.1:18000
-export POLICY_ID=dummy_local
-bash start_policy_worker.sh
+python -m real_world_benchmark.examples.policy_template.policy
 ```
+
+Hub 由主办方单独部署。联调需使用主办方提供的地址和策略 ID，具体流程见 [Hub 协议](../real_world_benchmark/docs/wa-hub-v1-api.md)。
 
 ---
 
@@ -383,10 +351,10 @@ pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorc
 
 ### 9.3 安装其他依赖
 
-`track3_example/` 目录下提供了从评测环境导出的 `requirements.txt`。在 `track3_example/` 目录下执行：
+从仓库根目录安装[策略端依赖](../real_world_benchmark/requirements-a.txt)。
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r real_world_benchmark/requirements-a.txt
 ```
 
 ---

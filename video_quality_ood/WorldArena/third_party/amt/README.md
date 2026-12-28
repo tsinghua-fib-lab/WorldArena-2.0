@@ -16,7 +16,7 @@ This repository contains the official implementation of the following paper:
 AMT is a **lightweight, fast, and accurate** algorithm for Frame Interpolation. 
 It aims to provide practical solutions for **video generation** from **a few given frames (at least two frames)**.
 
-![Demo gif](assets/amt_demo.gif)
+[View the AMT demo](https://github.com/MCG-NKU/AMT/blob/main/assets/amt_demo.gif)
 * More examples can be found in our [project page](https://nk-cs-zzl.github.io/projects/amt/index.html).
 
 ## Web demos

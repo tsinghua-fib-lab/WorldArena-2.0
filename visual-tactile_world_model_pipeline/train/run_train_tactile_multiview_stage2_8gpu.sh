@@ -1,23 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /path/to/your/code
+# Resolve bundled scripts and relative data paths from this module.
+MODULE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd -- "$MODULE_ROOT"
+export PYTHONPATH="${MODULE_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
 
-# Eight-GPU training launcher for stage-2 (action_expert) training.
-# Based on train/run_train_tactile_multiview_8gpu.sh but enables the action expert.
-export PATH="/path/to/your/conda/env/bin:$PATH"
-export PYTHONPATH="/path/to/your/code:${PYTHONPATH:-}"
-
-# Defaults (override via env vars)
-CHECKPOINT_DIR="${CHECKPOINT_DIR:-/path/to/your/checkpoint_dir}"
-OUTPUT_DIR="${OUTPUT_DIR:-/path/to/your/output_dir}"
-DATA_ROOT="${DATA_ROOT:-/path/to/your/data}"
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-checkpoints/Wan2.2-TI2V-5B}"
+DATA_ROOT="${DATA_ROOT:-data/UniVTAC}"
+OUTPUT_DIR="${OUTPUT_DIR:-outputs/stage2}"
 PRETRAINED_SOURCE="${PRETRAINED_SOURCE:-vidar}"
-PRETRAINED_CHECKPOINT_PATH="${PRETRAINED_CHECKPOINT_PATH:-/path/to/your/stage1_checkpoint.pt}"
-# If you want stage-2 to continue from a stage-1 trainer checkpoint (saved by Trainer), insert_HDMI  lift_bottle
-# set the `STAGE1_CKPT` env var to that checkpoint path. The launcher will then
-# use `--pretrained_source vidar --pretrained_checkpoint_path $STAGE1_CKPT` so the
-# Trainer loads matching tensors from the checkpoint's `model` field.
+PRETRAINED_CHECKPOINT_PATH="${PRETRAINED_CHECKPOINT_PATH:-${STAGE1_CKPT:-checkpoints/stage1.pt}}"
+
 # Optional: choose which GPUs to use.
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
 

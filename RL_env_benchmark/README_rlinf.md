@@ -13,8 +13,8 @@
 
 <div align="center">
 
-[![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![简体中文](https://img.shields.io/badge/语言-简体中文-red.svg)](README.zh-CN.md)
+[![English](https://img.shields.io/badge/lang-English-blue.svg)](README_rlinf.md)
+[![简体中文](https://img.shields.io/badge/语言-简体中文-red.svg)](README_rlinf.zh-CN.md)
 
 </div>
 
@@ -44,7 +44,7 @@ export T5_MODEL_PATH=/path/to/t5-base
 export ROBOTWIN_PATH=/path/to/RoboTwin
 ```
 
-For the world-model training and integration workflow, see [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md).
+For the world-model training and integration workflow, see [`README.md`](README.md).
 
 
 ## What's NEW!

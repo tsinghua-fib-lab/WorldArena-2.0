@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # Template policy environment defaults (A-side).
 
-export POLICY_MODULE="${POLICY_MODULE:-real_world_benchmark.policy._template.policy}"
+# A copied template must load its own policy, even if its directory is renamed.
+export POLICY_MODULE="${POLICY_MODULE:-policy/$(basename "$(dirname "${BASH_SOURCE[0]}")")/policy.py}"
 export POLICY_ID="${POLICY_ID:-TemplatePolicy}"
 export POLICY_ACTION_FORMAT="${POLICY_ACTION_FORMAT:-joint}"
 export POLICY_CONTROL_ARM="${POLICY_CONTROL_ARM:-right}"

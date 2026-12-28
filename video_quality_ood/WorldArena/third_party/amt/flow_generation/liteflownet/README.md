@@ -20,7 +20,7 @@ python run.py --model default --one ./images/one.png --two ./images/two.png --ou
 I am afraid that I cannot guarantee that this reimplementation is correct. However, it produced results pretty much identical to the implementation of the original authors in the examples that I tried. There are some numerical deviations that stem from differences in the `DownsampleLayer` of Caffe and the `torch.nn.functional.interpolate` function of PyTorch. Please feel free to contribute to this repository by submitting issues and pull requests.
 
 ## comparison
-<p align="center"><img src="comparison/comparison.gif?raw=true" alt="Comparison"></p>
+<p align="center"><a href="https://github.com/sniklaus/pytorch-liteflownet/blob/master/comparison/comparison.gif">View the LiteFlowNet comparison</a></p>
 
 ## license
 As stated in the <a href="https://github.com/twhui/LiteFlowNet#license-and-citation">licensing terms</a> of the authors of the paper, their material is provided for research purposes only. Please make sure to further consult their licensing terms.

@@ -4,6 +4,8 @@ Copy this directory to ``policy/<YourPolicyName>/`` and implement your model.
 
 ## Quick start
 
+Run these commands from [real_world_benchmark](../../).
+
 1. Copy the template:
    ```bash
    cp -r policy/_template policy/YourPolicyName
@@ -17,5 +19,5 @@ Copy this directory to ``policy/<YourPolicyName>/`` and implement your model.
 
 For a zero-weight runnable smoke policy, use ``examples/policy_template``.
 
-See the repo root ``README.md`` for Hub worker mode, ``worker-key`` alignment,
+See the [policy worker guide](../../README.md) for Hub worker mode, ``worker-key`` alignment,
 and ``action_format`` conventions.

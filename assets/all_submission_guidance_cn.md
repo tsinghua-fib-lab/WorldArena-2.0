@@ -1,8 +1,8 @@
 # WorldArena 2.0 评测与提交总指南
 
-**[中文文档](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/all_submission_guidance_cn.md)**
+**[中文文档](./all_submission_guidance_cn.md)**
 
-**[English Document](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/all_submission_guidance.md)**
+**[English Document](./all_submission_guidance.md)**
 
 > **IROS 2026 WorldArena 2.0 Challenge** — [挑战赛主页](http://iros2026challenge.world-arena.ai/)
 
@@ -12,14 +12,14 @@
 
 将生成视频和模型元信息提交到公开的 Hugging Face dataset 仓库。
 
-- [Track 1 Hugging Face 提交规范](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/TRACK1_HF_SUBMISSION_GUIDELINE_CN.md)
+- [Track 1 Hugging Face 提交规范](./TRACK1_HF_SUBMISSION_GUIDELINE_CN.md)
 
 ## Track 2：世界模型作为 RL 环境
 
 提交官方可访问的 HTTPS 推理服务（须符合官方 API）。
 
-- [Track 2 赛道说明](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_benchmark_description_zh.md)
-- [Track 2 候选世界模型服务 API](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_world_model_service_api_zh.md)
+- [Track 2 赛道说明](./track2_benchmark_description_zh.md)
+- [Track 2 候选世界模型服务 API](./track2_world_model_service_api_zh.md)
 
 ## Track 3：真实机器人操作
 
@@ -27,7 +27,7 @@
 
 Track 3 设有**视觉榜、触觉榜与总榜**；仅视触同时参加的团队进入总榜，总榜按视觉 : 触觉 = **7 : 3** 加权。细则见赛道说明。
 
-- [Track 3 赛道说明](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track3_description_cn.md)
-- [Track 3 策略指南](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/policy_guide_cn.md)
+- [Track 3 赛道说明](./track3_description_cn.md)
+- [Track 3 策略指南](./policy_guide_cn.md)
 
 详细要求以各赛道对应文档为准。

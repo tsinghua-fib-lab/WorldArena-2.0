@@ -18,6 +18,18 @@ dependencies = [
     "websockets>=12.0",
 ]
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["real_world_benchmark", "examples", "examples.*", "policy", "policy.*"]
+[tool.setuptools]
+package-dir = {real_world_benchmark = "."}
+packages = [
+    "real_world_benchmark",
+    "real_world_benchmark.worldarena",
+    "real_world_benchmark.worldarena.bridges",
+    "real_world_benchmark.examples",
+    "real_world_benchmark.examples.policy_template",
+    "real_world_benchmark.policy",
+    "real_world_benchmark.policy._template",
+]
+
+[tool.setuptools.package-data]
+"real_world_benchmark.worldarena" = ["*.proto"]
+"real_world_benchmark.policy._template" = ["env.sh", "scripts/serve.sh"]

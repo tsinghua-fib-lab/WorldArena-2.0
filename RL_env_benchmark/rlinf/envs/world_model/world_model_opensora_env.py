@@ -879,10 +879,9 @@ if __name__ == "__main__":
     from hydra.core.global_hydra import GlobalHydra
     from hydra.initialize import initialize_config_dir
 
-    # # Set required environment variable
-    os.environ.setdefault("EMBODIED_PATH", "examples/embodiment")
-
     repo_root = Path(__file__).resolve().parents[3]
+    os.environ.setdefault("EMBODIED_PATH", str(repo_root / "examples/embodiment"))
+    os.environ.setdefault("REPO_PATH", str(repo_root))
 
     # Clear any existing Hydra instance
     GlobalHydra.instance().clear()
@@ -890,7 +889,7 @@ if __name__ == "__main__":
     config_dir = Path(
         os.environ.get("EMBODIED_CONFIG_DIR", repo_root / "examples/embodiment/config")
     ).resolve()
-    config_name = "opensora_libero_spatial_grpo_openvlaoft_impl"
+    config_name = "opensora_libero_spatial_grpo_openvlaoft"
 
     with initialize_config_dir(config_dir=str(config_dir), version_base="1.1"):
         cfg_ = compose(config_name=config_name)

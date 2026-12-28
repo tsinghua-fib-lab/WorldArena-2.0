@@ -3,7 +3,6 @@ import numpy as np
 import os
 import av
 import cv2
-import yaml
 import torch
 from tqdm import tqdm
 from PIL import Image
@@ -579,14 +578,11 @@ def process_video_with_tracking(input_path, output_path, detector=None, gid=None
     return True
 
 
-def load_config(config_path):
-    """Load YAML config file."""
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-    return config
-
-
 if __name__ == "__main__":
+    if __package__:
+        from .evaluation_paths import load_config
+    else:
+        from evaluation_paths import load_config
     import argparse
     
     parser = argparse.ArgumentParser()

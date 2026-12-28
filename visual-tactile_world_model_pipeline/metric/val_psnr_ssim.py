@@ -65,7 +65,7 @@ def compute_ssim_numpy(img1, img2, max_val=255.0):
 
 def main():
     parser = argparse.ArgumentParser(description="Evaluate PSNR and SSIM for generated videos")
-    parser.add_argument("--dataroot", type=str, required=True, help="Root directory containing generate_videos/ and gt_videos/ subdirectories")
+    parser.add_argument("--dataroot", type=str, required=True, help="Validation output directory, or a directory containing generate_videos/ and gt_videos/")
     parser.add_argument("--output_json", type=str, default="psnr_ssim_results.json")
     parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
@@ -73,6 +73,10 @@ def main():
     dataroot = Path(args.dataroot)
     pred_dir = dataroot / "generate_videos"
     gt_dir = dataroot / "gt_videos"
+    # Both multiview validators write paired sample_*_{pred,gt}_*.mp4 files.
+    flat = not pred_dir.exists() and not gt_dir.exists()
+    if flat:
+        pred_dir = gt_dir = dataroot
 
     if not pred_dir.exists():
         print(f"Error: pred_dir not found: {pred_dir}")
@@ -81,7 +85,7 @@ def main():
         print(f"Error: gt_dir not found: {gt_dir}")
         return
 
-    pred_files = sorted(pred_dir.glob("*.mp4"))
+    pred_files = sorted(pred_dir.glob("sample_*_pred_*.mp4" if flat else "*.mp4"))
     if len(pred_files) == 0:
         print(f"No mp4 files found in {pred_dir}")
         return
@@ -97,7 +101,7 @@ def main():
     all_ssim = []
 
     for pred_path in tqdm(pred_files, desc="Evaluating videos"):
-        gt_path = gt_dir / pred_path.name
+        gt_path = gt_dir / (pred_path.name.replace("_pred_", "_gt_", 1) if flat else pred_path.name)
         if not gt_path.exists():
             print(f"Warning: GT not found for {pred_path.name}, skipping")
             continue

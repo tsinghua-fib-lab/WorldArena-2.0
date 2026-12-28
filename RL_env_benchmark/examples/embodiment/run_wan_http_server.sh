@@ -1,13 +1,17 @@
 #! /bin/bash
 
 export EMBODIED_PATH="$( cd "$(dirname "${BASH_SOURCE[0]}" )" && pwd )"
-export REPO_PATH=$(dirname $(dirname "$EMBODIED_PATH"))
+export REPO_PATH="$(cd "$EMBODIED_PATH/../.." && pwd)"
 
 export MUJOCO_GL=${MUJOCO_GL:-"egl"}
 export PYOPENGL_PLATFORM=${PYOPENGL_PLATFORM:-"egl"}
-export ROBOTWIN_PATH=${ROBOTWIN_PATH:-"/path/to/RoboTwin"}
-export WAN_PATH=${WAN_PATH:-"${REPO_PATH}/diffsynth-studio"}
-export PYTHONPATH=${WAN_PATH}:${REPO_PATH}:${ROBOTWIN_PATH}:$PYTHONPATH
+export ROBOTWIN_PATH="${ROBOTWIN_PATH:-$REPO_PATH/RoboTwin}"
+if [[ -z "${WAN_PATH:-}" && -d "${VIRTUAL_ENV:-$REPO_PATH/.venv}/wan" ]]; then
+    export WAN_PATH="${VIRTUAL_ENV:-$REPO_PATH/.venv}/wan"
+else
+    export WAN_PATH="${WAN_PATH:-$REPO_PATH/diffsynth-studio}"
+fi
+export PYTHONPATH="${WAN_PATH}:${REPO_PATH}:${ROBOTWIN_PATH}${PYTHONPATH:+:$PYTHONPATH}"
 
 if [ -z "$1" ]; then
     CONFIG_NAME=${CONFIG_NAME:-"env/wan_robotwin_adjust_bottle_http"}

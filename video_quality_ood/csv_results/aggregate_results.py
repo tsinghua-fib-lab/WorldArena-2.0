@@ -164,7 +164,7 @@ def aggregate_results(
     Aggregate metric outputs into a single CSV.
 
     Args:
-        base_dir: Path to video_quality directory.
+        base_dir: Path to video_quality_ood directory.
         model_name: Model name to populate the CSV Model_Name column.
         csv_name: Output CSV file name.
         vlm_model_dir: Optional folder name under output_VLM (defaults to model_name).
@@ -216,7 +216,7 @@ def aggregate_results(
             if metric_col in COLUMN_ORDER:
                 row[metric_col] = value
         if jepa_score is not None:
-            row["JEPA_Similarity"] = jepa_score
+            row["JEPA Similarity"] = jepa_score
         csv_rows.append(row)
 
     # Ensure output directory exists
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Aggregate video_quality evaluation outputs into a CSV.")
-    parser.add_argument("--base_dir", default=os.path.dirname(__file__), help="Path to video_quality directory")
+    parser.add_argument("--base_dir", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), help="Path to video_quality_ood directory")
     parser.add_argument("--model_name", required=True, help="Model name for the CSV column and VLM folder")
     parser.add_argument("--csv_name", default="aggregated_results.csv", help="Output CSV file name")
     parser.add_argument("--vlm_model_dir", default=None, help="Override VLM output folder name if different from model name")

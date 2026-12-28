@@ -1,5 +1,8 @@
 *.pkl filter=lfs diff=lfs merge=lfs -text
 *.h5 filter=lfs diff=lfs merge=lfs -text
 *.bin filter=lfs diff=lfs merge=lfs -text
-*.png filter=lfs diff=lfs merge=lfs -text
+
+# Keep documentation images and the bundled sample clip in ordinary Git clones.
+*.png -filter -diff -merge -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+video_quality_ood/processing/sam3/assets/videos/bedroom.mp4 -filter -diff -merge -text

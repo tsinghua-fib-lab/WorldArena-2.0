@@ -1,5 +1,5 @@
 .PHONY: format
 
 format:
-	isort generate.py wan
-	yapf -i -r *.py generate.py wan
+	isort wan data metric train
+	yapf -i -r wan data metric train

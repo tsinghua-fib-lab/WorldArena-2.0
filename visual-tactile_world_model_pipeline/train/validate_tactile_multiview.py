@@ -78,7 +78,11 @@ def main():
     # ------------------------------------------------------------------
     # 1. Dataset — sequential (no shuffle)
     # ------------------------------------------------------------------
-    with open(Path(args.data_root) / "metadata_val.json", "r", encoding="utf-8") as f:
+    # Prefer a dataset-specific split, then use the manifest shipped with this module.
+    manifest = Path(args.data_root) / "metadata_val.json"
+    if not manifest.exists():
+        manifest = Path(__file__).resolve().parents[1] / "metadata_val.json"
+    with manifest.open("r", encoding="utf-8") as f:
         meta_list = json.load(f)
 
     # 转为绝对路径字符串列表，符合数据集读取要求

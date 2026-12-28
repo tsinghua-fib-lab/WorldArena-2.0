@@ -65,7 +65,7 @@ opencv-python==4.11.0.86
 packaging==25.0
 pillow==12.0.0
 propcache==0.4.1
-protobuf @ file:///home/task_177066051175244/croot/protobuf_1770660579758/work/bazel-bin/python/dist/protobuf-6.33.5-cp312-abi3-linux_x86_64.whl#sha256=29037d69dfe9a03af3d803b5ff32b71ec3c235ff383c5d3751d003afeafa7b5b
+protobuf==6.33.5
 psutil==7.2.1
 py-cpuinfo==9.0.0
 pycparser==2.23
@@ -78,7 +78,7 @@ regex==2025.11.3
 requests==2.32.5
 safetensors==0.7.0
 scipy==1.17.1
-sentencepiece @ file:///home/task_177149458099309/croot/sentencepiece-split_1771495131777/work/python
+sentencepiece
 setuptools==80.9.0
 six==1.17.0
 sympy==1.14.0

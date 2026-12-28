@@ -35,12 +35,7 @@ https://<apigateway-host>/policy    → 容器 :8000
 https://<apigateway-host>/robot     → 容器 :9000
 ```
 
-示例（火山 MLP）：
-
-```text
-https://sd927rs5hj10d8m3a03lg.apigateway-cn-beijing.volceapi.com/policy
-https://sd927rs5hj10d8m3a03lg.apigateway-cn-beijing.volceapi.com/robot
-```
+请使用部署方提供的网关域名，分别设置 `HUB_POLICY_URL` 和 `HUB_ROBOT_URL`。
 
 **本机 Orchestrator（B 上 benchmark_runner，仅 localhost）**
 
@@ -155,7 +150,7 @@ Worker 启动后注册，获得 `worker_id`。
   "metadata": {
     "protocol": "wa-policy-v1",
     "schema_version": "worldarena.v1",
-    "policy_source": "real_world_benchmark/policy/ViTAL/policy.py",
+    "policy_source": "examples/policy_template/policy.py",
     "supports_reset": true,
     "supports_legacy_new_obs": true
   }
@@ -506,6 +501,8 @@ Hub 与 `benchmark_runner` 同机部署时，Orchestrator 通过同步 RPC 调�
 
 ## 8. 部署提示（火山 MLP API 网关）
 
+本仓提供 [A 端策略客户端](../README_zh.md)。A 端命令在 `real_world_benchmark` 目录下运行。B、C 端命令及其路径用于说明独立部署的服务接口，需由部署方提供相应代码、任务配置和设备。
+
 - 容器双端口：**`0.0.0.0:8000`**（policy）、**`0.0.0.0:9000`**（robot）；启动：`python -m real_world_benchmark.serve_hub` 或 `scripts/start_hub_volcano.sh`。
 - 网关路径 **`/policy` → 8000**、**`/robot` → 9000**；默认**剥前缀**（容器内 `/health`，非 `/policy/health`）。
 - Orchestrator 与 `sessions/bind` **仅 localhost**；不暴露第三个公网端口。
@@ -523,15 +520,15 @@ python -m real_world_benchmark.serve_hub --policy-port 8000 --robot-port 9000 --
 **A — Policy Worker**
 
 ```bash
-python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
-  --hub-url https://<gateway>/policy --worker-key vital_act
+python -m real_world_benchmark.serve_policy_worldarena examples/policy_template/policy.py \
+  --hub-url "${HUB_POLICY_URL:?请设置策略网关地址}" --worker-key vital_act
 ```
 
 **C — Robot Worker**
 
 ```bash
 python -m real_world_benchmark.serve_robot \
-  --hub-url https://<gateway>/robot --worker-key agilex_lab_01 \
+  --hub-url "${HUB_ROBOT_URL:?请设置本体网关地址}" --worker-key agilex_lab_01 \
   --embodiment-id agilex_lab_01
 ```
 
@@ -541,7 +538,7 @@ python -m real_world_benchmark.serve_robot \
 python -m real_world_benchmark.benchmark_runner --hub-mode \
   --hub-policy-key vital_act --hub-robot-key agilex_lab_01 \
   --policy-protocol wa-policy-v1 --mode live --send-action \
-  --task-suite real_world_benchmark/example_task_suite.json \
+  --task-suite "${TASK_SUITE:?请设置部署方提供的任务配置路径}" \
   --policy-id vital_act --site-id agilex_lab_01
 ```
 
@@ -549,13 +546,17 @@ python -m real_world_benchmark.benchmark_runner --hub-mode \
 
 ## 9. 代码映射
 
-| 模块 | 文件 |
+| 本仓模块 | 文件 |
 |------|------|
-| Hub 协议常量 | `worldarena/hub_protocol.py` |
-| WS 协议常量 | `worldarena/protocol.py` |
+| Hub 协议常量 | [hub_protocol.py](../worldarena/hub_protocol.py) |
+| WS 协议常量 | [protocol.py](../worldarena/protocol.py) |
+| JSON 编解码 | [hub_json.py](../worldarena/hub_json.py) |
+| Worker 客户端 | [hub_worker.py](../worldarena/hub_worker.py) · [hub_policy_worker.py](../worldarena/hub_policy_worker.py) |
+
+| 外部部署组件 | 部署方示例路径（本仓不含） |
+|------|------|
 | Hub 核心 / 服务 | `worldarena/hub_core.py` · `worldarena/hub_server.py` · `serve_hub.py` |
-| JSON 编解码 | `worldarena/hub_json.py` |
-| Worker 客户端 | `worldarena/hub_worker.py` · `hub_policy_worker.py` · `hub_robot_worker.py` |
+| Robot Worker | `worldarena/hub_robot_worker.py` |
 | Orchestrator 客户端 | `worldarena/hub_orchestrator.py` |
 | 调度集成 | `benchmark_runner.py` · `worldarena/orchestration.py` |
 | 测试 | `test_worldarena_hub.py` |

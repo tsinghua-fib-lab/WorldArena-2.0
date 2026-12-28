@@ -6,21 +6,40 @@ used only as a concrete example.
 
 ## Path and Privacy Configuration
 
-Example configs in this repository avoid private machine paths, usernames, mount points, and API keys. Local resources such as datasets, checkpoints, reward models, and simulator assets should be provided through environment variables or documented placeholders.
-
-Common variables for world-model-based embodied training include:
+Run the following from the **WorldArena-2.0 repository root** in each terminal.
+The launchers locate this RLinf module relative to their own files. Set external
+paths to the locations on your machine. The examples assume the default virtual
+environment from [the RLinf installer](requirements/install.sh) and a
+[RoboTwin checkout](docs/source-en/rst_source/examples/embodied/robotwin.rst)
+under this module. The Wan and OpenSora examples look for downloaded models
+in `RL_env_benchmark/checkpoints/`. The launchers derive the module path
+at runtime. Set the variables below to use another storage location.
 
 ```bash
-export WAN_PATH=/path/to/diffsynth-studio
-export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT=/path/to/RLinf-Wan-RobotWin-AdjustBottle
-export WAN_ROBOTWIN_CLICK_BELL_CKPT=/path/to/RLinf-Wan-RobotWin-ClickBell
-export OPENPI_CKPT_PATH=/path/to/openpi-checkpoint
-export ROBOTWIN_REWARD_MODEL_PATH=/path/to/robotwin_reward_model.pth
-export T5_MODEL_PATH=/path/to/t5-base
-export ROBOTWIN_PATH=/path/to/RoboTwin
+cd RL_env_benchmark
+export RLINF_ROOT="$PWD"
+export WAN_PATH="${WAN_PATH:-${VIRTUAL_ENV:-$RLINF_ROOT/.venv}/wan}"
+export ROBOTWIN_PATH="${ROBOTWIN_PATH:-$RLINF_ROOT/RoboTwin}"
+export ROBOTWIN_ASSETS_PATH="${ROBOTWIN_ASSETS_PATH:-$ROBOTWIN_PATH/assets}"
+export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT="${WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT:-$RLINF_ROOT/checkpoints/RLinf-Wan-RobotWin-AdjustBottle}"
+export WAN_ROBOTWIN_CLICK_BELL_CKPT="${WAN_ROBOTWIN_CLICK_BELL_CKPT:-$RLINF_ROOT/checkpoints/RLinf-Wan-RobotWin-ClickBell}"
+export OPENPI_CKPT_PATH="${OPENPI_CKPT_PATH:-$RLINF_ROOT/checkpoints/openpi-checkpoint}"
+export ROBOTWIN_REWARD_MODEL_PATH="${ROBOTWIN_REWARD_MODEL_PATH:-$RLINF_ROOT/checkpoints/robotwin_reward_model.pth}"
+export T5_MODEL_PATH="${T5_MODEL_PATH:-$RLINF_ROOT/checkpoints/t5-base}"
 ```
 
-For the world-model training and integration workflow, see [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md).
+Point `OPENPI_CKPT_PATH` to the policy for the selected task. The standalone
+RoboTwin examples also use `checkpoints/` under this module for named models.
+The DAgger example needs two separate paths, `DAGGER_POLICY_PATH` for the
+learner and `DAGGER_EXPERT_PATH` for the expert. RoboTwin uses the
+bundled [training](rlinf/envs/robotwin/seeds/train_seeds.json) and
+[evaluation](rlinf/envs/robotwin/seeds/eval_seeds.json) seeds.
+The [Wan server](examples/embodiment/run_wan_http_server.sh) and
+[policy launcher](examples/embodiment/run_embodiment.sh) accept an explicit
+`WAN_PATH`. Without one, they look for the installer’s `wan` directory and then
+`diffsynth-studio` inside this module.
+
+For the world-model training and integration workflow, see [World Model Training and Environment Integration](#world-model-training-and-environment-integration).
 
 ## 1. Goal
 
@@ -63,12 +82,19 @@ RLinf
   - training config
 ```
 
-For the existing Wan example, these files are relevant:
+The [Wan trainer](https://github.com/RLinf/diffsynth-studio/blob/main/examples/wanvideo/model_training/train_rlinf.py) and [Accelerate configuration](https://github.com/RLinf/diffsynth-studio/blob/main/examples/wanvideo/model_training/full/accelerate_config_14B.yaml)
+live in the external [DiffSynth-Studio repository](https://github.com/RLinf/diffsynth-studio).
+For raw HDF5 data, supply a compatible encoder via `VLA_ENCODER`. The example
+`encode_vla_to_rlinf.py` is absent from both this module and the checked upstream
+revision [2a2e05f](https://github.com/RLinf/diffsynth-studio/tree/2a2e05fa1f724828b243f272540989b19a6e54f8).
+With a prepared checkpoint and reset dataset, skip encoding and training and
+start with [the HTTP example](#wan-http-example).
 
 ```text
-diffsynth-studio/
-  examples/wanvideo/model_training/encode_vla_to_rlinf.py
+External Wan checkout ($WAN_PATH)/
   examples/wanvideo/model_training/train_rlinf.py
+
+RL_env_benchmark/ (paths below are relative to this directory)
 
 rlinf/envs/world_model/
   world_model_wan_env.py
@@ -88,28 +114,23 @@ Do not commit local machine paths, usernames, private mount points, API keys, or
 organization-internal storage locations. Use environment variables or documented
 placeholders instead.
 
-Recommended variables:
+After [configuring paths](#path-and-privacy-configuration), set these
+variables if you plan to train the world model from raw data.
 
 ```bash
-export RLINF_ROOT=/path/to/RLinf
-export WORLD_MODEL_ROOT=/path/to/world-model-project
-export WAN_PATH=${RLINF_ROOT}/diffsynth-studio
-export RAW_DATA_ROOT=/path/to/raw/robot_trajectories
-export WM_DATA_ROOT=/path/to/encoded_world_model_data
-export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT=/path/to/RLinf-Wan-RobotWin-AdjustBottle
-export WAN_ROBOTWIN_CLICK_BELL_CKPT=/path/to/RLinf-Wan-RobotWin-ClickBell
-export OPENPI_CKPT_PATH=/path/to/openpi-checkpoint
-export ROBOTWIN_REWARD_MODEL_PATH=/path/to/robotwin_reward_model.pth
-export T5_MODEL_PATH=/path/to/t5-base
-export ROBOTWIN_PATH=/path/to/RoboTwin
+export WORLD_MODEL_ROOT="$WAN_PATH"
+export RAW_DATA_ROOT="${RAW_DATA_ROOT:-$RLINF_ROOT/local_data/robot_trajectories}"
+export WM_DATA_ROOT="${WM_DATA_ROOT:-$RLINF_ROOT/local_data/encoded_world_model_data}"
+: "${VLA_ENCODER:?Set VLA_ENCODER to the path of your external HDF5 encoder}"
+export WM_CKPT_DIR="$WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT"
 ```
 
 Open-source configs should prefer Hydra environment interpolation:
 
 ```yaml
-model_path: ${oc.env:OPENPI_CKPT_PATH,/path/to/openpi-checkpoint}
+model_path: ${oc.env:OPENPI_CKPT_PATH,${oc.env:REPO_PATH,.}/checkpoints/openpi-checkpoint}
 reward_model:
-  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,/path/to/reward_model.pth}
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,${oc.env:REPO_PATH,.}/checkpoints/robotwin_reward_model.pth}
 ```
 
 Before publishing, scan for:
@@ -185,11 +206,11 @@ actions.npy   # [T, 1, action_dim] float32
 Example:
 
 ```bash
-cd ${WORLD_MODEL_ROOT}
+cd "${WORLD_MODEL_ROOT}"
 
-python examples/wanvideo/model_training/encode_vla_to_rlinf.py \
-  --source-root ${RAW_DATA_ROOT} \
-  --output-root ${WM_DATA_ROOT} \
+python "${VLA_ENCODER:?Set VLA_ENCODER to your HDF5 encoder}" \
+  --source-root "${RAW_DATA_ROOT}" \
+  --output-root "${WM_DATA_ROOT}" \
   --tasks adjust_bottle \
   --resize 256 256 \
   --workers 32
@@ -231,7 +252,7 @@ ${dataset_base_path}/val_data
 Example:
 
 ```bash
-cd ${WORLD_MODEL_ROOT}
+cd "${WORLD_MODEL_ROOT}"
 
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
   --config_file examples/wanvideo/model_training/full/accelerate_config_14B.yaml \
@@ -240,7 +261,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
   --width 256 \
   --num_frames 13 \
   --dataset RLinfNpyDataset \
-  --dataset_base_path ${WM_DATA_ROOT}/adjust_bottle \
+  --dataset_base_path "${WM_DATA_ROOT}/adjust_bottle" \
   --learning_rate 1e-5 \
   --num_epochs 100000 \
   --trainable_models dit \
@@ -386,23 +407,18 @@ or streaming.
 Start the world-model server:
 
 ```bash
-cd ${RLINF_ROOT}
+cd "${RLINF_ROOT}"
 
-WORLD_MODEL_PATH=${RLINF_ROOT}/diffsynth-studio
-WAN_PATH=${WORLD_MODEL_PATH} \
-ROBOTWIN_PATH=${ROBOTWIN_PATH} \
-  bash examples/embodiment/run_wan_http_server.sh \
+bash examples/embodiment/run_wan_http_server.sh \
   env/wan_robotwin_adjust_bottle_http
 ```
 
 Start host-side RL training in another terminal:
 
 ```bash
-cd ${RLINF_ROOT}
+cd "${RLINF_ROOT}"
 
-WAN_PATH=${RLINF_ROOT}/diffsynth-studio \
-ROBOTWIN_PATH=${ROBOTWIN_PATH} \
-  bash examples/embodiment/run_embodiment.sh \
+bash examples/embodiment/run_embodiment.sh \
   wan_robotwin_adjust_bottle_http_grpo_openpi_pi05 ALOHA
 ```
 
@@ -438,8 +454,8 @@ Example config:
 ```yaml
 reward_model:
   type: RoboTwinT5CrossAttn
-  from_pretrained: /path/to/reward_model.pth
-  t5_model_name: /path/to/t5-base
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH}
+  t5_model_name: ${oc.env:T5_MODEL_PATH}
 ```
 
 ## 10. Registering a New World Model
@@ -472,8 +488,8 @@ group_size: 2
 max_episode_steps: 8
 max_steps_per_rollout_epoch: 8
 
-model_path: /path/to/world_model_checkpoint
-reset_dataset_path: /path/to/reset_dataset
+model_path: ${oc.env:WM_CKPT_DIR}
+reset_dataset_path: ${oc.env:WM_CKPT_DIR}/dataset
 
 condition_frame_length: 5
 chunk: 8
@@ -551,22 +567,14 @@ For Wan + RoboTwin, the current split is:
 
 ## 2. Recommended Directory Variables
 
-Use environment variables instead of hard-coded local paths:
+Use the [module setup](#path-and-privacy-configuration) in each terminal.
+For encoding and training, also set the [data and encoder paths](#3-paths-and-privacy).
+The commands below use Adjust Bottle.
 
 ```bash
-export RLINF_ROOT=/path/to/RLinf
-export WAN_PATH=${RLINF_ROOT}/diffsynth-studio
-export RAW_DATA_ROOT=/path/to/raw/robotwin_trajectories
-export ENCODED_DATA_ROOT=${WAN_PATH}/encoded_data
-export WM_CKPT_DIR=${WAN_PATH}/RLinf-Wan-RobotWin-AdjustBottle
-export ROBOTWIN_PATH=/path/to/RoboTwin
-```
-
-`WAN_PATH` must be prepended to `PYTHONPATH` when running Wan training or RLinf
-with Wan:
-
-```bash
-export PYTHONPATH=${WAN_PATH}:${RLINF_ROOT}:${ROBOTWIN_PATH}:${PYTHONPATH}
+export ENCODED_DATA_ROOT="$WM_DATA_ROOT"
+export WM_CKPT_DIR="$WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT"
+export PYTHONPATH="$WAN_PATH:$RLINF_ROOT:$ROBOTWIN_PATH${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 ## 3. Raw Data Format
@@ -618,11 +626,11 @@ The encoder converts raw HDF5 trajectories into `RLinfNpyDataset`, which is
 consumed by Wan training.
 
 ```bash
-cd ${WAN_PATH}
+cd "${WAN_PATH}"
 
-python examples/wanvideo/model_training/encode_vla_to_rlinf.py \
-  --source-root ${RAW_DATA_ROOT} \
-  --output-root ${ENCODED_DATA_ROOT} \
+python "${VLA_ENCODER:?Set VLA_ENCODER to your HDF5 encoder}" \
+  --source-root "${RAW_DATA_ROOT}" \
+  --output-root "${ENCODED_DATA_ROOT}" \
   --tasks adjust_bottle \
   --vlas 10radiodata_10000 fulldata_40000 ref \
   --resize 256 256 \
@@ -655,7 +663,7 @@ ${WAN_PATH}/examples/wanvideo/model_training/full/
 For example:
 
 ```bash
-cd ${WAN_PATH}
+cd "${WAN_PATH}"
 
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
   --config_file examples/wanvideo/model_training/full/accelerate_config_14B.yaml \
@@ -664,12 +672,12 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
   --width 256 \
   --num_frames 13 \
   --dataset RLinfNpyDataset \
-  --dataset_base_path ${ENCODED_DATA_ROOT}/adjust_bottle \
+  --dataset_base_path "${ENCODED_DATA_ROOT}/adjust_bottle" \
   --model_paths '[
-    ["'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00001-of-00003.safetensors",
-     "'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00002-of-00003.safetensors",
-     "'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00003-of-00003.safetensors"],
-    "'${WAN_PATH}'/Wan2.2-TI2V-5B/Wan2.2_VAE.pth"
+    ["./Wan2.2-TI2V-5B/diffusion_pytorch_model-00001-of-00003.safetensors",
+     "./Wan2.2-TI2V-5B/diffusion_pytorch_model-00002-of-00003.safetensors",
+     "./Wan2.2-TI2V-5B/diffusion_pytorch_model-00003-of-00003.safetensors"],
+    "./Wan2.2-TI2V-5B/Wan2.2_VAE.pth"
   ]' \
   --learning_rate 1e-5 \
   --num_epochs 100000 \
@@ -748,16 +756,15 @@ action_key: abs_action
 
 reward_model:
   type: RoboTwinT5CrossAttn
-  from_pretrained: /path/to/reward_model.pth
-  t5_model_name: /path/to/t5-base
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH}
+  t5_model_name: ${oc.env:T5_MODEL_PATH}
 ```
 
 Launch training:
 
 ```bash
-cd ${RLINF_ROOT}
-WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
-  bash examples/embodiment/run_embodiment.sh \
+cd "${RLINF_ROOT}"
+bash examples/embodiment/run_embodiment.sh \
   wan_robotwin_adjust_bottle_grpo_openpi_pi05 ALOHA
 ```
 
@@ -782,18 +789,16 @@ Host RLinf policy
 Start the env-side Wan server:
 
 ```bash
-cd ${RLINF_ROOT}
-WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
-  bash examples/embodiment/run_wan_http_server.sh \
+cd "${RLINF_ROOT}"
+bash examples/embodiment/run_wan_http_server.sh \
   env/wan_robotwin_adjust_bottle_http
 ```
 
 Start host-side RL training in another terminal:
 
 ```bash
-cd ${RLINF_ROOT}
-WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
-  bash examples/embodiment/run_embodiment.sh \
+cd "${RLINF_ROOT}"
+bash examples/embodiment/run_embodiment.sh \
   wan_robotwin_adjust_bottle_http_grpo_openpi_pi05 ALOHA
 ```
 
@@ -842,8 +847,8 @@ The current Wan env supports reward model types such as:
 ```yaml
 reward_model:
   type: RoboTwinT5CrossAttn
-  from_pretrained: /path/to/reward_model.pth
-  t5_model_name: /path/to/t5-base
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH}
+  t5_model_name: ${oc.env:T5_MODEL_PATH}
 ```
 
 Other examples include:
@@ -974,6 +979,12 @@ model.
 
 ## 12. Validation Checklist
 
+Run the CPU-only path check from `RL_env_benchmark/` with Hydra installed:
+
+```bash
+python -m unittest discover -s tests/unit_tests -p test_world_model_paths.py
+```
+
 Before running long training, verify:
 
 - raw data can be encoded into train/val directories
@@ -986,7 +997,7 @@ Before running long training, verify:
 - host-side reward is non-NaN
 - one rollout step reaches `Global Step: 1/1`
 
-Minimal HTTP smoke test:
+Minimal HTTP smoke test from the [configured module directory](#path-and-privacy-configuration):
 
 ```bash
 bash examples/embodiment/run_wan_http_server.sh env/wan_robotwin_adjust_bottle_http

@@ -2,7 +2,6 @@ import os
 import cv2
 import decord
 import numpy as np
-import yaml
 
 
 def resize_and_save_images(image_folder, target_size=(640, 480)):
@@ -37,13 +36,11 @@ def process_video_or_images(input_base):
                 resize_and_save_images(video_path)
 
 
-def load_config(config_path):
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-    return config
-
-
 if __name__ == "__main__":
+    if __package__:
+        from .evaluation_paths import load_config
+    else:
+        from evaluation_paths import load_config
     import argparse
 
     parser = argparse.ArgumentParser()

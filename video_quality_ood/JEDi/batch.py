@@ -16,6 +16,8 @@ import torchvision.transforms.functional as TF
 # JEDi
 from videojedi import JEDiMetric
 
+JEDI_DIR = Path(__file__).resolve().parent
+
 
 def list_mp4_stems(folder: Path):
     """Return {stem: path} for mp4 files in folder (non-recursive)."""
@@ -123,10 +125,16 @@ def main():
     parser.add_argument("--max_samples", type=int, default=0, help="0 means use all intersected pairs")
     parser.add_argument("--save_intersection", type=str, default="intersection_names.json")
     parser.add_argument("--seed", type=int, default=123)
-    parser.add_argument("--model_dir", type=str, default="pretrained_models", help="Directory containing vith16.pth.tar and ssv2-probe.pth.tar")
-    parser.add_argument("--config_path", type=str, default="configs/vith16_ssv2_16x2x3.yaml", help="Local JEPA config path")
+    parser.add_argument("--model_dir", type=str, default=str(JEDI_DIR / "pretrained_models"), help="Directory containing vith16.pth.tar and ssv2-probe.pth.tar")
+    parser.add_argument("--config_path", type=str, default=str(JEDI_DIR / "configs/vith16_ssv2_16x2x3.yaml"), help="Local JEPA config path")
     parser.add_argument("--output_root", type=str, required=True, help="the path of the result")
     args = parser.parse_args()
+
+    # Check local files before the library falls back to downloading into the working directory.
+    for required in (Path(args.config_path), Path(args.model_dir) / "vith16.pth.tar",
+                     Path(args.model_dir) / "ssv2-probe.pth.tar"):
+        if not required.is_file():
+            parser.error(f"Missing JEPA file: {required}. See video_quality_ood/README.md, Section 4.")
 
     torch.manual_seed(args.seed)
 
@@ -171,7 +179,7 @@ def main():
     )
 
     # JEDiMetric will extract V-JEPA features internally and compute distance
-    jedi = JEDiMetric()
+    jedi = JEDiMetric(model_dir=args.model_dir, config_path=args.config_path)
     # load_features expects two loaders + num_samples
     num_samples = len(names)
     jedi.load_features(real_loader, gen_loader, num_samples=num_samples)

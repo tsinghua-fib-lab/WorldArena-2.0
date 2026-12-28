@@ -5,11 +5,10 @@ from WorldArena.distributed import dist_init, print0
 from datetime import datetime
 import argparse
 import json
-import yaml
+from processing.evaluation_paths import DEFAULT_CONFIG, load_config
 
 def parse_args():
 
-    CUR_DIR = os.path.dirname(os.path.abspath(__file__))
     parser = argparse.ArgumentParser(description='WorldArenaBenchmark', formatter_class=argparse.RawTextHelpFormatter)
 
     parser.add_argument(
@@ -24,7 +23,7 @@ def parse_args():
         "--config",
         dest="config_path",
         type=str,
-        default="",
+        default=str(DEFAULT_CONFIG),
         help="Path to config YAML that defines per-dimension settings",
     )
 
@@ -35,13 +34,6 @@ def parse_args():
 
     args = parser.parse_args()
     return args
-
-def load_config(config_path):
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-    return config
-
-
 
 def main():
     args = parse_args()

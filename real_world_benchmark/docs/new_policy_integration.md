@@ -70,12 +70,14 @@ Legacy keys inside each role (not all present every time):
 | `contact_state` / `contact_confidence` | optional summaries | only if provided |
 
 Canonical wire names differ slightly (`rectify_bgr` → `rectify`, `force_xyz` → `force`).
-Full mapping and role naming are in `docs/policy_a_standard_protocol.md` §6.5.
+Full mapping and role naming are in the [policy protocol](policy_a_standard_protocol.md) §6.5.
 
 **JPEG color pitfall** (cameras + tactile `rectify`): C-side encodes RGB arrays with `cv2.imencode`; the official bridge decodes with `cv2.imdecode`, so `new_obs` images are **RGB**. If you decode the raw JPEG yourself with PIL / other non-OpenCV decoders, R/B will be swapped (looks like BGR). Prefer the bridge-decoded arrays; see §6.2.1 in the protocol doc.
 Vision-only policies should ignore missing `tactile*`.
 
 ## Integration checklist
+
+Run these commands from [real_world_benchmark](../).
 
 1. Copy the template:
    ```bash
@@ -95,8 +97,8 @@ Vision-only policies should ignore missing `tactile*`.
    ```bash
    python -m real_world_benchmark.serve_policy_worldarena \
      policy/YourPolicyName/policy.py \
-     --hub-url https://<hub-host>/policy \
+     --hub-url "${HUB_POLICY_URL:?Set the full Hub URL ending in /policy}" \
      --worker-key YourPolicyName
    ```
 
-See the root `README.md` for `action_format` conventions and protocol docs under `docs/`.
+See the [module README](../README.md) for `action_format` conventions and protocol docs under `docs/`.

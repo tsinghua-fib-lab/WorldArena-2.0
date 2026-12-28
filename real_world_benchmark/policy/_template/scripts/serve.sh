@@ -28,4 +28,5 @@ fi
 
 exec python -m real_world_benchmark.serve_policy_worldarena \
   "${POLICY_MODULE}" \
-  "${HUB_ARGS[@]}"
+  "${HUB_ARGS[@]}" \
+  "$@"

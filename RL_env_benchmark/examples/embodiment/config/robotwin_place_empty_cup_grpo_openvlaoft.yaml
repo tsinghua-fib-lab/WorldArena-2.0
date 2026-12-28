@@ -93,7 +93,7 @@ env:
     max_episode_steps: 200
     max_steps_per_rollout_epoch: 200
     group_size: ${algorithm.group_size}
-    assets_path: "/path/to/robotwin_assets"
+    assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,${oc.env:REPO_PATH,.}/RoboTwin}/assets}
     seeds_path: ${oc.env:REPO_PATH}/rlinf/envs/robotwin/seeds/train_seeds.json
 
     enable_offload: True
@@ -108,7 +108,7 @@ env:
     group_size: 1
     use_fixed_reset_state_ids: True
     is_eval: True
-    assets_path: "/path/to/robotwin_assets"
+    assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,${oc.env:REPO_PATH,.}/RoboTwin}/assets}
     seeds_path: ${oc.env:REPO_PATH}/rlinf/envs/robotwin/seeds/eval_seeds.json
     video_cfg:
       save_video: True
@@ -135,7 +135,7 @@ actor:
 
   # Override the default values in model/openvla_oft
   model:
-    model_path: "/path/to/RLinf/RLinf-OpenVLAOFT-RoboTwin-SFT-place_empty_cup" # https://huggingface.co/RLinf/RLinf-OpenVLAOFT-RoboTwin-SFT-place_empty_cup
+    model_path: "${oc.env:REPO_PATH,.}/checkpoints/RLinf-OpenVLAOFT-RoboTwin-SFT-place_empty_cup" # https://huggingface.co/RLinf/RLinf-OpenVLAOFT-RoboTwin-SFT-place_empty_cup
     implement_version: "official"
     model_type: "openvla_oft"
     value_type: ${algorithm.reward_type}  # 'action' or 'token'

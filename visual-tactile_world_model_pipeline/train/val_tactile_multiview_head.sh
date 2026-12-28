@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /path/to/your/code
+# Resolve bundled scripts and relative data paths from this module.
+MODULE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd -- "$MODULE_ROOT"
+export PYTHONPATH="${MODULE_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
 
-# Conda environment (same as training)
-export PATH="/path/to/your/conda/env/bin:$PATH"
-export PYTHONPATH="/path/to/your/code:${PYTHONPATH:-}"
-
-# ------------------------------------------------------------------
-# Paths — override via env vars if needed
-# ------------------------------------------------------------------
-CHECKPOINT_DIR="${CHECKPOINT_DIR:-/path/to/your/checkpoint_dir}"
-MODEL_CKPT_PATH="${MODEL_CKPT_PATH:-/path/to/your/model_checkpoint.pt}"
-DATA_ROOT="${DATA_ROOT:-/path/to/your/data}"
-OUTPUT_DIR="${OUTPUT_DIR:-/path/to/your/output_dir}"
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-checkpoints/Wan2.2-TI2V-5B}"
+DATA_ROOT="${DATA_ROOT:-data/UniVTAC}"
+OUTPUT_DIR="${OUTPUT_DIR:-results/stage2}"
+MODEL_CKPT_PATH="${MODEL_CKPT_PATH:-checkpoints/stage2.pt}"
 
 # Optional: choose GPU
 export CUDA_VISIBLE_DEVICES=1

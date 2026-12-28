@@ -12,8 +12,7 @@ Metrics:
 
 Usage:
     python metric/eval_action_offline.py \
-        --pred_dir /path/to/pred_actions \
-        --gt_dir /path/to/gt_actions \
+        --dataroot results/stage2 \
         --output_json action_metrics.json \
         --natsr_threshold 0.1
 """
@@ -92,7 +91,7 @@ def evaluate_episode(
 def main():
     parser = argparse.ArgumentParser(description="Offline action evaluation")
     parser.add_argument("--dataroot", type=str, required=True,
-                        help="Root directory containing pred_actions/ and gt_actions/ subdirectories")
+                        help="Validation output directory, or a directory containing pred_actions/ and gt_actions/")
     parser.add_argument("--output_json", type=str, default="action_metrics.json")
     parser.add_argument("--natsr_threshold", type=float, default=0.1,
                         help="Normalized error threshold for NATSR (default: 0.1)")
@@ -101,6 +100,9 @@ def main():
     dataroot = Path(args.dataroot)
     pred_dir = dataroot / "pred_actions"
     gt_dir = dataroot / "gt_actions"
+    # The action-head validator saves both arrays directly under output_dir.
+    if not pred_dir.exists() and not gt_dir.exists():
+        pred_dir = gt_dir = dataroot
 
     if not pred_dir.exists():
         print(f"Error: pred_dir not found: {pred_dir}")

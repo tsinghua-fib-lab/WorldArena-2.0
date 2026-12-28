@@ -1,8 +1,8 @@
 # WorldArena 2.0 Track 2：世界模型RL环境赛道
 
-**[中文文档](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_benchmark_description_zh.md)**
+**[中文文档](./track2_benchmark_description_zh.md)**
 
-**[English Document](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_benchmark_description_en.md)**
+**[English Document](./track2_benchmark_description_en.md)**
 
 ## 1. 赛道目标
 
@@ -89,8 +89,8 @@ Model-Based Reinforcement Learning（MBRL）环境的实际价值。
 - 可选、非评分用途的运行诊断信息。
 
 图像、动作、状态的编码、shape、对齐规则和空值规则以
-[API 文档](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_world_model_service_api_zh.md)为准。当前公开发布的官方 profile 见
-[`assets/track2_official_profile.json`](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_official_profile.json)。公开示例仅用于接口联调，不代表保留评测分布。
+[API 文档](./track2_world_model_service_api_zh.md)为准。当前公开发布的官方 profile 见
+[`assets/track2_official_profile.json`](./track2_official_profile.json)。公开示例仅用于接口联调，不代表保留评测分布。
 
 ## 5. 评价内容
 
@@ -171,6 +171,6 @@ Model-Based Reinforcement Learning（MBRL）环境的实际价值。
 
 ## 10. 相关文档
 
-- [候选世界模型服务 API](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_world_model_service_api_zh.md)
-- [官方 Track 2 Profile](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_official_profile.json)
+- [候选世界模型服务 API](./track2_world_model_service_api_zh.md)
+- [官方 Track 2 Profile](./track2_official_profile.json)
 

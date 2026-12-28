@@ -5,12 +5,15 @@ import shutil
 import argparse
 from pathlib import Path
 from tqdm import tqdm
+from processing.evaluation_paths import ROOT, load_config
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Dataset structure preprocessing script")
     parser.add_argument("--summary_json", type=str, required=True, help="Path to summary.json")
     parser.add_argument("--gen_video_dir", type=str, required=True, help="Path to generated videos (e.g., Genie_agi_out_sort)")
-    parser.add_argument("--output_base", type=str, default="your absolute path", help="Output base directory")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--output_base", default=ROOT / "data", help="Output base directory")
+    output.add_argument("--config_path", help="Use data.gt_path and data.val_base from this YAML")
     return parser.parse_args()
 
 def extract_frames(video_path, output_dir):
@@ -28,16 +31,16 @@ def extract_frames(video_path, output_dir):
         frame_count += 1
     cap.release()
 
-def process_item(item, gen_video_dir, output_base):
-    # 1. Extract IDs from a path like /.../327/651177/...
-    gt_video_path = Path(item["gt_path"])
-    parts = gt_video_path.parts
-    # Assume the fourth item from the end is ID1 (e.g., 327) and the third is ID2 (e.g., 651177)
-    # id2 is like episode0.mp4; drop the extension to keep the prefix only
+def process_item(item, gen_video_dir, gt_base, val_base, summary_dir):
+    gt_video_path = (summary_dir / item["gt_path"]).resolve()
+    parts = Path(item["gt_path"]).parts
+    # Expected suffix: <task>/<split>/<view>/<stream>/<episode>.mp4
+    if len(parts) < 5 or parts[-5] in ("..", "/"):
+        raise ValueError(f"Missing task in gt_path: {item['gt_path']}")
     id1, id2 = parts[-5], parts[-1].split('.')[0]
     
-    # 2. Build GT path structure
-    gt_root = Path(output_base) / "gt_dataset" / id1 / id2
+    # Build GT path structure
+    gt_root = gt_base / id1 / id2
     prompt_dir = gt_root / "prompt"
     video_dir_gt = gt_root / "video"
     
@@ -50,7 +53,7 @@ def process_item(item, gen_video_dir, output_base):
         f.write(prompt_content)
         
     # Save init_frame.png
-    src_image = Path(item["image"])
+    src_image = summary_dir / item["image"]
     if src_image.exists():
         shutil.copy2(src_image, prompt_dir / "init_frame.png")
         
@@ -58,8 +61,8 @@ def process_item(item, gen_video_dir, output_base):
     if gt_video_path.exists():
         extract_frames(gt_video_path, video_dir_gt)
 
-    # 3. Build Generated path structure
-    gen_root_1 = Path(output_base) / "generated_dataset" / id1 / id2 / "1"
+    # Build generated path structure
+    gen_root_1 = val_base / id1 / id2 / "1"
     video_dir_gen_1 = gen_root_1 / "video"
     os.makedirs(video_dir_gen_1, exist_ok=True)
     
@@ -74,21 +77,22 @@ def process_item(item, gen_video_dir, output_base):
 def main():
     args = parse_args()
     
-    if not os.path.exists(args.summary_json):
-        print(f"Error: summary.json not found at {args.summary_json}")
-        return
+    summary_dir = Path(args.summary_json).resolve().parent
+    if args.config_path:
+        paths = load_config(args.config_path)["data"]
+        gt_base, val_base = Path(paths["gt_path"]), Path(paths["val_base"])
+    else:
+        gt_base = Path(args.output_base) / "gt_dataset"
+        val_base = Path(args.output_base) / "generated_dataset"
 
     with open(args.summary_json, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     print(f">>> Starting preprocessing for {len(data)} items...")
     for item in tqdm(data):
-        try:
-            process_item(item, args.gen_video_dir, args.output_base)
-        except Exception as e:
-            print(f"Error processing {item.get('gt_path')}: {e}")
+        process_item(item, args.gen_video_dir, gt_base, val_base, summary_dir)
 
-    print(f"\n>>> Preprocessing Complete. Structure saved in: {args.output_base}")
+    print(f"\n>>> Preprocessing Complete. Frames saved in: {gt_base} and {val_base}")
 
 if __name__ == "__main__":
     main()

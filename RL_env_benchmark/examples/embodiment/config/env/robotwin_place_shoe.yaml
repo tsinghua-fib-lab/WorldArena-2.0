@@ -17,8 +17,8 @@ max_episode_steps: 400
 
 is_eval: False
 
-assets_path: "/path/to/robotwin_assets"
-seeds_path: "/path/to/robotwin/train_seeds.json"
+assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,${oc.env:REPO_PATH,.}/RoboTwin}/assets}
+seeds_path: ${oc.env:REPO_PATH,.}/rlinf/envs/robotwin/seeds/train_seeds.json
 
 video_cfg:
   save_video: True

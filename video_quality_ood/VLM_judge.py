@@ -6,12 +6,12 @@ from pathlib import Path
 from datetime import datetime
 import cv2
 import torch
-import yaml
+from processing.evaluation_paths import DEFAULT_CONFIG, ROOT, load_config
 from PIL import Image
 from tqdm import tqdm
 from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
 
-DEFAULT_MODEL_PATH = "your absolute path"
+DEFAULT_MODEL_PATH = str(ROOT / "models/qwenvl3")
 
 
 def load_instruction_json(json_path):
@@ -31,16 +31,14 @@ def load_instruction_json(json_path):
         else:
             instruction = ""
 
+        # The basename remains valid when a dataset moves to a shallower directory.
         path_obj = Path(gt_path)
+        names = [path_obj.name]
         if len(path_obj.parts) >= 5:
-            generated_filename = f"{path_obj.parts[-1].split('.')[0]}.mp4"
-        else:
-            base_name = os.path.basename(gt_path)
-            generated_filename = f"unknown_{base_name}"
-
-        instruction_map[generated_filename] = instruction
-        valid_video_basenames.add(generated_filename)
-
+            names.append(f"{path_obj.parts[-5]}_{path_obj.name}")
+        for filename in names:
+            instruction_map[filename] = instruction
+            valid_video_basenames.add(filename)
     return instruction_map, valid_video_basenames
 
 
@@ -288,21 +286,13 @@ def main():
     parser.add_argument("--video_dir", required=True)
     parser.add_argument("--summary_json", required=True)
     parser.add_argument("--metrics", default="all")
-    parser.add_argument("--output_root", default="output_VLM")
-    parser.add_argument("--tmp_root", default="tmp_VLM")
+    parser.add_argument("--output_root", default=str(ROOT / "output_VLM"))
+    parser.add_argument("--tmp_root", default=str(ROOT / "tmp_VLM"))
     parser.add_argument("--num_frames", type=int, default=16)
-    parser.add_argument("--config_path", default="video_quality/config/config.yaml")
+    parser.add_argument("--config_path", default=str(DEFAULT_CONFIG))
     args = parser.parse_args()
 
-    # load model path from config
-    model_path = None
-    if args.config_path and os.path.exists(args.config_path):
-        try:
-            with open(args.config_path, "r", encoding="utf-8") as f:
-                cfg = yaml.safe_load(f) or {}
-            model_path = cfg.get("ckpt", {}).get("vlm_model", None)
-        except Exception:
-            model_path = None
+    model_path = load_config(args.config_path).get("ckpt", {}).get("vlm_model")
 
     out_file = vlm_judge(
         model_name=args.model_name,

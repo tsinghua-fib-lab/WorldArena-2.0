@@ -362,10 +362,10 @@ ws://<policy-host>:8000
 
 ## 10. 仓库内相关实现位置
 
-- 策略 WebSocket 协议：[worldarena/policy_remote.py](/workspace/Johnny/real_world_benchmark/worldarena/policy_remote.py)
-- Legacy bridge：[worldarena/bridges/legacy_policy.py](/workspace/Johnny/real_world_benchmark/worldarena/bridges/legacy_policy.py)
-- 启动入口：[serve_policy_worldarena.py](/workspace/Johnny/real_world_benchmark/serve_policy_worldarena.py)
-- Hub worker：[worldarena/hub_policy_worker.py](/workspace/Johnny/real_world_benchmark/worldarena/hub_policy_worker.py)
+- 策略 WebSocket 协议：[worldarena/policy_remote.py](../worldarena/policy_remote.py)
+- Legacy bridge：[worldarena/bridges/legacy_policy.py](../worldarena/bridges/legacy_policy.py)
+- 启动入口：[serve_policy_worldarena.py](../serve_policy_worldarena.py)
+- Hub worker：[worldarena/hub_policy_worker.py](../worldarena/hub_policy_worker.py)
 
 ## 11. 接入结论
 

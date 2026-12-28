@@ -207,7 +207,7 @@ RoboTwin Assets 是 RoboTwin 环境所需的资产文件，需要从 HuggingFace
    git clone https://github.com/RoboTwin-Platform/RoboTwin.git -b RLinf_support
    
    # 2. 下载并解压 Assets 文件
-   bash script/_download_assets.sh
+   (cd RoboTwin && bash script/_download_assets.sh)
 
 
 模型下载

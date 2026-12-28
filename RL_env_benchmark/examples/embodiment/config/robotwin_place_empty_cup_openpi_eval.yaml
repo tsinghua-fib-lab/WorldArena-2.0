@@ -94,7 +94,7 @@ env:
     max_episode_steps: 200
     max_steps_per_rollout_epoch: 200
     group_size: ${algorithm.group_size}
-    assets_path: "/path/to/robotwin_assets"
+    assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,${oc.env:REPO_PATH,.}/RoboTwin}/assets}
     seeds_path: ${oc.env:REPO_PATH}/rlinf/envs/robotwin/seeds/train_seeds.json
     center_crop: False
     task_config:
@@ -111,7 +111,7 @@ env:
     group_size: 1
     use_fixed_reset_state_ids: True
     is_eval: True
-    assets_path: "/path/to/robotwin_assets"
+    assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,${oc.env:REPO_PATH,.}/RoboTwin}/assets}
     seeds_path: ${oc.env:REPO_PATH}/rlinf/envs/robotwin/seeds/eval_seeds.json
     center_crop: False
     video_cfg:
@@ -141,7 +141,7 @@ actor:
 
   # Override the default values in model/openpi
   model:
-    model_path: "/path/to/model/RLinf-Pi0-SFT"
+    model_path: "${oc.env:REPO_PATH,.}/checkpoints/RLinf-Pi0-SFT"
     num_action_chunks: 50 # interface for the env
     action_dim: 14
     use_proprio: True

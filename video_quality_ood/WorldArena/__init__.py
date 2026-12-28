@@ -14,7 +14,6 @@ from .distributed import get_rank, print0
 
 from .trajectory_accuracy import compute_trajectory_accuracy
 
-from .action_following import compute_action_following
 from .caption import caption_reference
 from .semantic_alignment import compute_semantic_alignment
 
@@ -324,6 +323,7 @@ class WorldArenaBenchmark(object):
                 
                 
                 elif dimension == 'action_following':
+                    from .action_following import compute_action_following
 
                     submodules_list = submodules_dict[dimension]
 

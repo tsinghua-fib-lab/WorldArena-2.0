@@ -171,7 +171,7 @@ u_j: p_(j-1) -> p_j, j > 0
 }
 ```
 
-以上示例数值仅供说明。当前公开发布的官方 profile 见 [`assets/track2_official_profile.json`](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_official_profile.json)。参赛服务必须声明真实能力，并满足：
+以上示例数值仅供说明。当前公开发布的官方 profile 见 [`assets/track2_official_profile.json`](./track2_official_profile.json)。参赛服务必须声明真实能力，并满足：
 
 - `profiles` 至少包含一个官方要求的 `profile_id`；
 - `context_frames.min >= 1`，`prediction_frames.min >= 1`；
@@ -365,7 +365,7 @@ curl --fail --silent --show-error \
   https://wm.example.org/v1/capabilities
 ```
 
-预测请求：
+请按[第 7.1 节](#71-请求)的格式填入实际图像和动作，将请求保存为当前目录下的 `predict_request.json`，再运行以下命令。
 
 ```bash
 curl --fail --silent --show-error \

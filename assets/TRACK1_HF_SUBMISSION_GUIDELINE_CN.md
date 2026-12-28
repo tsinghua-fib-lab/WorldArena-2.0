@@ -17,13 +17,12 @@
 - [6. 打包与上传示例](#6-打包与上传示例)
 - [7. 提交前自检清单](#7-提交前自检清单)
 - [8. 常见无效提交](#8-常见无效提交)
-- [9. 评测结果说明](#9-评测结果说明)
 
 ---
 
 ## 1. 任务目标
 
-Track 1 评测世界模型生成视频的质量。参赛者需要基于 WorldArena 2.0 官方测试集（https://huggingface.co/datasets/WorldArena/WorldArena2.0/blob/main/dataset_track1.tar.gz），为每个 episode 生成对应 `.mp4` 视频，并将所有视频和模型说明文件打包提交。
+Track 1 评测世界模型生成视频的质量。参赛者需要基于 WorldArena 2.0 [官方测试集](https://huggingface.co/datasets/WorldArena/WorldArena2.0/blob/main/dataset_track1.tar.gz)，为每个 episode 生成对应 `.mp4` 视频，并将所有视频和模型说明文件打包提交。
 
 组织方固定使用以下测试集进行评测：
 
@@ -200,9 +199,7 @@ The submitted videos correspond to the official WorldArena Track 1 test split.
 
 组织方提供了一个示例：
 
-```text
-https://huggingface.co/datasets/WorldArena/WorldArena2.0/blob/main/examplev1.tar.gz
-```
+[examplev1.tar.gz](https://huggingface.co/datasets/WorldArena/WorldArena2.0/blob/main/examplev1.tar.gz)
 
 ---
 
@@ -251,10 +248,10 @@ tar -tzf submission.tar.gz | head
 3. 上传 `submission.tar.gz` 到 repo 根目录。
 4. 确认 repo 根目录只有这一个 `.tar.gz` 或 `.tgz` 提交包。
 
-方式二：使用命令行上传。
+方式二：将 `HF_REPO_ID` 设为数据集仓库 ID，在 `submission.tar.gz` 所在目录运行以下命令。
 
 ```bash
-huggingface-cli upload <user-or-org>/<dataset-repo> \
+huggingface-cli upload "${HF_REPO_ID:?Set HF_REPO_ID to user-or-org/dataset-repo}" \
   submission.tar.gz \
   submission.tar.gz \
   --repo-type dataset

@@ -157,7 +157,7 @@ A successful response returns `200`:
 }
 ```
 
-The example values above are illustrative only. The currently published official profile is available at [`assets/track2_official_profile.json`](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track2_official_profile.json). A participant service must declare its actual capabilities and satisfy the following:
+The example values above are illustrative only. The currently published official profile is available at [`assets/track2_official_profile.json`](./track2_official_profile.json). A participant service must declare its actual capabilities and satisfy the following:
 
 - `profiles` contains at least one officially required `profile_id`;
 - `context_frames.min >= 1` and `prediction_frames.min >= 1`;
@@ -348,7 +348,7 @@ curl --fail --silent --show-error \
   https://wm.example.org/v1/capabilities
 ```
 
-Prediction request:
+Prepare a request with your own input frames and actions as described in [Section 7.1](#71-request). Save it as `predict_request.json` in the directory where you run the command.
 
 ```bash
 curl --fail --silent --show-error \

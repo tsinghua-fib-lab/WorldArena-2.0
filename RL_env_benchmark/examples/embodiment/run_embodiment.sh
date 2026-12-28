@@ -1,14 +1,18 @@
 #! /bin/bash
 
 export EMBODIED_PATH="$( cd "$(dirname "${BASH_SOURCE[0]}" )" && pwd )"
-export REPO_PATH=$(dirname $(dirname "$EMBODIED_PATH"))
+export REPO_PATH="$(cd "$EMBODIED_PATH/../.." && pwd)"
 export SRC_FILE="${EMBODIED_PATH}/train_embodied_agent.py"
 
 export MUJOCO_GL=${MUJOCO_GL:-"egl"}
 export PYOPENGL_PLATFORM=${PYOPENGL_PLATFORM:-"egl"}
-export ROBOTWIN_PATH=${ROBOTWIN_PATH:-"/path/to/RoboTwin"}
-export WAN_PATH=${WAN_PATH:-"${REPO_PATH}/diffsynth-studio"}
-export PYTHONPATH=${WAN_PATH}:${REPO_PATH}:${ROBOTWIN_PATH}:$PYTHONPATH
+export ROBOTWIN_PATH="${ROBOTWIN_PATH:-$REPO_PATH/RoboTwin}"
+if [[ -z "${WAN_PATH:-}" && -d "${VIRTUAL_ENV:-$REPO_PATH/.venv}/wan" ]]; then
+    export WAN_PATH="${VIRTUAL_ENV:-$REPO_PATH/.venv}/wan"
+else
+    export WAN_PATH="${WAN_PATH:-$REPO_PATH/diffsynth-studio}"
+fi
+export PYTHONPATH="${WAN_PATH}:${REPO_PATH}:${ROBOTWIN_PATH}${PYTHONPATH:+:$PYTHONPATH}"
 
 # Base path to the BEHAVIOR dataset, which is the BEHAVIOR-1k repo's dataset folder
 # Only required when running the behavior experiment.
@@ -53,6 +57,6 @@ echo "Using Python at $(which python)"
 LOG_DIR="${REPO_PATH}/logs/$(date +'%Y%m%d-%H:%M:%S')-${CONFIG_NAME}" #/$(date +'%Y%m%d-%H:%M:%S')"
 MEGA_LOG_FILE="${LOG_DIR}/run_embodiment.log"
 mkdir -p "${LOG_DIR}"
-CMD="python ${SRC_FILE} --config-path ${EMBODIED_PATH}/config/ --config-name ${CONFIG_NAME} runner.logger.log_path=${LOG_DIR}"
-echo ${CMD} > ${MEGA_LOG_FILE}
-${CMD} 2>&1 | tee -a ${MEGA_LOG_FILE}
+CMD=(python "$SRC_FILE" --config-path "$EMBODIED_PATH/config/" --config-name "$CONFIG_NAME" "runner.logger.log_path=$LOG_DIR")
+echo "${CMD[@]}" > "$MEGA_LOG_FILE"
+"${CMD[@]}" 2>&1 | tee -a "$MEGA_LOG_FILE"

@@ -118,7 +118,7 @@ PYTHONPATH=.:dinov2/data python dinov2/run/eval/linear_celldino.py \
 
 ## License
 
-CellDINO code is released under the CC by NC licence See [LICENSE_CELL_DINO](LICENSE_CELL_DINO) for additional details.
+CellDINO code is released under the CC by NC licence See [LICENSE_CELL_DINO_CODE](https://github.com/facebookresearch/dinov2/blob/main/LICENSE_CELL_DINO_CODE) for additional details.
 Model weights will be released under the FAIR Non-Commercial Research License.
 
 

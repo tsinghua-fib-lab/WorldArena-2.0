@@ -1,7 +1,7 @@
 # Track 3：真机操作任务赛道
-**[中文文档](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track3_description_cn.md)**
+**[中文文档](./track3_description_cn.md)**
 
-**[English Document](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track3_description.md)**
+**[English Document](./track3_description.md)**
 ## 概述
 
 Track 3 是 WorldArena benchmark 的**真机操作任务赛道**。参赛队伍需在真实机器人上部署策略，通过**真机执行成功率**进行评判。
@@ -226,4 +226,4 @@ Track 3 最终设置 **三个榜单**：
   - AgileX → **14 维关节 / qpos**（`joint_absolute`）
   - Franka → **8 维末端位姿**（`end_pose_base`）
 - 策略需对真实世界的传感噪声、延迟和部分可观测性具备鲁棒性。
-- 接口、分平台观测字段与部署说明请参见同文件夹下的 [policy_guide_cn.md](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/policy_guide_cn.md)。
+- 接口、分平台观测字段与部署说明请参见同文件夹下的 [policy_guide_cn.md](./policy_guide_cn.md)。

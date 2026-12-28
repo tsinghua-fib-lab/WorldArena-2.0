@@ -90,7 +90,7 @@ env:
     max_steps_per_rollout_epoch: 8
     reward_coef: ${algorithm.reward_coef}
     reset_gripper_open: False
-    wan_wm_hf_ckpt_path: ${oc.env:WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT,/path/to/RLinf-Wan-RobotWin-AdjustBottle}
+    wan_wm_hf_ckpt_path: ${oc.env:WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT,${oc.env:REPO_PATH,.}/checkpoints/RLinf-Wan-RobotWin-AdjustBottle}
     enable_offload: False
     num_inference_steps: 5
     enable_kir: False
@@ -106,7 +106,7 @@ env:
     group_size: 1
     reset_gripper_open: True
     is_eval: True
-    assets_path: "/path/to/robotwin_assets"
+    assets_path: ${oc.env:ROBOTWIN_ASSETS_PATH,${oc.env:ROBOTWIN_PATH,./RoboTwin}/assets}
     seeds_path: ${oc.env:REPO_PATH}/rlinf/envs/robotwin/seeds/eval_seeds.json
     center_crop: False
     video_cfg:
@@ -132,7 +132,7 @@ actor:
   enable_offload: False
 
   model:
-    model_path: ${oc.env:OPENPI_CKPT_PATH,/path/to/openpi-checkpoint}
+    model_path: ${oc.env:OPENPI_CKPT_PATH,${oc.env:REPO_PATH,.}/checkpoints/openpi-checkpoint}
     num_action_chunks: 8
     action_dim: 14
     add_value_head: True

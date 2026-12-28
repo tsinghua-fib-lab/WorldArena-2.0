@@ -1,26 +1,29 @@
+**English** | [中文](README_zh.md)
+
 # WorldArena A-Side Policy Worker Example
 
-本分支是面向模型侧 A 端的最小接入示例，用于实现 `wa-policy-v1` / `wa-hub-v1` policy worker，并将本地 `Policy.infer(new_obs)` 接入 WorldArena 调度。
+This branch provides a minimal integration example for the model side (Side A). It implements a `wa-policy-v1` / `wa-hub-v1` policy worker and connects a local `Policy.infer(new_obs)` implementation to WorldArena's scheduling system.
 
-不包含：
-- C 端机器人本体实现、私有机器人通信包
-- B 端 `benchmark_runner` / Hub server 调度实现、task suite 评测代码
+This branch does not include:
 
-## 目录结构
+- Side C robot implementations or private robot communication packages.
+- Side B `benchmark_runner` / Hub server scheduling implementations or task-suite evaluation code.
+
+## Directory Structure
 
 ```text
 .
-├── serve_policy_worldarena.py   # A 端启动入口（WebSocket / Hub worker）
-├── policy_loader.py             # load_policy：按文件路径或模块路径加载 Policy
-├── worldarena/                  # 协议、schema、序列化、legacy bridge、Hub client
+├── serve_policy_worldarena.py   # Side A entry point (WebSocket / Hub worker)
+├── policy_loader.py             # load_policy: load a Policy by file path or module path
+├── worldarena/                  # Protocols, schemas, serialization, legacy bridge, Hub client
 │   ├── policy_remote.py         # wa-policy-v1 WebSocket server
 │   ├── hub_policy_worker.py     # wa-hub-v1 policy worker loop
 │   ├── hub_worker.py            # Hub HTTP long-poll client
 │   ├── bridges/legacy_policy.py # ObservationPacket ↔ new_obs / actions ↔ ActionPacket
 │   ├── schema.py / protocol.py / serde.py
 │   └── hub_json.py / hub_codec.py / hub_protocol.py
-├── examples/policy_template/    # 最小可运行 smoke Policy（零权重）
-├── policy/_template/            # 可复制的自定义 Policy 模板
+├── examples/policy_template/    # Minimal runnable smoke-test Policy (no model weights required)
+├── policy/_template/            # Template to copy when implementing a custom Policy
 ├── docs/
 │   ├── policy_a_standard_protocol.md
 │   ├── policy_a_standard_protocol_vision_only.md
@@ -32,20 +35,23 @@
 └── pyproject.toml
 ```
 
-## 安装
+## Installation
+
+Run the following commands from the WorldArena repository root. All subsequent examples use the `real_world_benchmark` directory.
 
 ```bash
+cd real_world_benchmark
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
 pip install -r requirements-a.txt
 ```
 
-可选：若观测包中含 JPEG 图像字段且需要本地解码，安装 `opencv-python-headless`（已列在 requirements 中）。
+Optional: If observation packets contain JPEG image fields that need to be decoded locally, install `opencv-python-headless` (already listed in the requirements).
 
-## 实现 Policy 类
+## Implementing the Policy Class
 
-策略模块需提供名为 `Policy` 的类：
+The policy module must provide a class named `Policy`:
 
 ```python
 from typing import Any, Dict, Optional
@@ -71,18 +77,18 @@ class Policy:
         }
 ```
 
-`new_obs` 由框架从 canonical `ObservationPacket` 经 legacy bridge 转换得到。  
-**任务自然语言指令来自 B 端 task suite**，A 端应从以下位置读取（二者等价）：
+The framework converts the canonical `ObservationPacket` into `new_obs` through the legacy bridge.  
+**Natural-language task instructions come from the Side B task suite.** Side A should read them from either of the following equivalent fields:
 
 - `new_obs["prompt"]`
 - `ObservationPacket.context.task_instruction`
 
-可直接参考：
+See the following examples:
 
-- 可运行 smoke 示例：`examples/policy_template/policy.py`
-- 自定义模板：`policy/_template/policy.py`
+- Runnable smoke-test example: `examples/policy_template/policy.py`
+- Custom policy template: `policy/_template/policy.py`
 
-## WebSocket 模式启动（wa-policy-v1）
+## Starting in WebSocket Mode (wa-policy-v1)
 
 ```bash
 python -m real_world_benchmark.serve_policy_worldarena \
@@ -91,22 +97,22 @@ python -m real_world_benchmark.serve_policy_worldarena \
   --port 8000
 ```
 
-或：
+Alternatively:
 
 ```bash
 bash scripts/start_policy_ws.sh
 ```
 
-B 端以 `ws://<A-host>:8000` 连接。
+Side B connects to `ws://<A-host>:8000`.
 
-## Hub worker 模式启动（wa-hub-v1）
+## Starting in Hub Worker Mode (wa-hub-v1)
 
-A 端主动出站长轮询，无需公网入站端口：
+Side A initiates outbound long-polling requests, so no publicly accessible inbound port is required:
 
 ```bash
 export HUB_POLICY_URL="https://<hub-host>/policy"
-export POLICY_ID="MyPolicy_task_v1"   # 即 worker-key
-# export HUB_TOKEN="..."              # 如网关需要
+export POLICY_ID="MyPolicy_task_v1"   # Used as the worker-key
+# If your gateway requires authentication, provide HUB_TOKEN through your secret manager.
 
 python -m real_world_benchmark.serve_policy_worldarena \
   real_world_benchmark.examples.policy_template.policy \
@@ -114,7 +120,7 @@ python -m real_world_benchmark.serve_policy_worldarena \
   --worker-key "${POLICY_ID}"
 ```
 
-或：
+Alternatively:
 
 ```bash
 export HUB_POLICY_URL="https://<hub-host>/policy"
@@ -122,69 +128,69 @@ export POLICY_ID="MyPolicy_task_v1"
 bash scripts/start_policy_hub.sh
 ```
 
-### worker-key 与 B 端配置一致
+### Matching the worker-key to the Side B Configuration
 
-Hub 用 `worker_key` 把评测任务路由到对应 policy worker。
+The Hub uses `worker_key` to route evaluation tasks to the corresponding policy worker.
 
-- A 端：`--worker-key` / 环境变量 `POLICY_ID`
-- B 端：task suite / runner 配置中的 policy worker key **必须与上述字符串完全一致**
+- Side A: `--worker-key` / the `POLICY_ID` environment variable.
+- Side B: The policy worker key in the task-suite / runner configuration **must match the Side A value exactly**.
 
-不一致时，Hub 无法把 infer 任务投递到你的 worker。
+If the values do not match, the Hub cannot dispatch inference tasks to your worker.
 
-## actions 维度与 action_format 约定
+## Action Dimensions and action_format Conventions
 
-| `action_format` | 典型 `actions` shape | 说明 |
+| `action_format` | Typical `actions` shape | Description |
 |---|---|---|
-| `joint` | `(chunk, 14)` | 双臂关节绝对位置，前 7 维左臂、后 7 维右臂 |
-| `joint`（单臂） | `(chunk, 7)` 或 `(chunk, 8)` | 需在 metadata 中声明 `control_arm` |
-| `eef6d_single` | `(chunk, 10)` | 单臂相机系 eef6d + gripper |
-| `eef6d` | `(chunk, ≥20)` | 双臂 eef6d |
+| `joint` | `(chunk, 14)` | Absolute joint positions for both arms: the first 7 dimensions are for the left arm, and the last 7 are for the right arm. |
+| `joint` (single arm) | `(chunk, 7)` or `(chunk, 8)` | `control_arm` must be specified in the metadata. |
+| `eef6d_single` | `(chunk, 10)` | Single-arm eef6d representation in the camera coordinate frame, plus gripper control. |
+| `eef6d` | `(chunk, ≥20)` | Dual-arm eef6d representation. |
 
-在 `policy_metadata` 中返回：
+Return the following fields in `policy_metadata`:
 
 - `action_format`
 - `action_dim` / `chunk_size`
-- 单臂时的 `control_arm`（`left` / `right`）
+- `control_arm` (`left` / `right`) for single-arm control
 
-框架会把 `{"actions": ndarray}` 转为 canonical `ActionPacket` 回传 B 端。
+The framework converts `{"actions": ndarray}` into a canonical `ActionPacket` and sends it back to Side B.
 
-## Legacy bridge（A 端必需路径）
+## Legacy Bridge (Required for the Side A new_obs Interface)
 
-默认开启 legacy bridge：
+The legacy bridge is enabled by default:
 
-1. `ObservationPacket` → `new_obs`（含 `images` / `state` / `prompt` / 可选 `tactile`）
+1. `ObservationPacket` → `new_obs` (containing `images` / `state` / `prompt` / optional `tactile`)
 2. `Policy.infer(new_obs)` → `{"actions": ...}`
-3. actions + metadata/timing → `ActionPacket`（并透传 `policy_metadata` / `policy_timing`）
+3. actions + metadata/timing → `ActionPacket` (passing through `policy_metadata` / `policy_timing`)
 
-仅接受 canonical packet、不走 `new_obs` 时，可加 `--no-legacy-bridge`（需自行处理 packet）。
+If your implementation accepts canonical packets directly rather than using `new_obs`, add `--no-legacy-bridge`. In this mode, you must handle the packets yourself.
 
-### 图像颜色（RGB / JPEG）
+### Image Colors (RGB / JPEG)
 
-- `new_obs["images"]` 与触觉 `rectify`：官方 bridge 解出后按 **RGB** 使用
-- 线协议 JPEG 由 C 端对 RGB 数组直接 `cv2.imencode` 生成；bridge 用 `cv2.imdecode` 解回后颜色正确
-- 若自行用 PIL 等普通解码器解 `frame_bytes` / 触觉 JPEG，会得到 **R/B 对调**（像 BGR）。详见 [协议 §6.2.1](docs/policy_a_standard_protocol.md)
+- Treat `new_obs["images"]` and tactile `rectify` images as **RGB** after decoding with the official bridge.
+- Side C creates JPEG payloads for the wire protocol by passing RGB arrays directly to `cv2.imencode`. The bridge decodes them with `cv2.imdecode`, restoring the correct channel order.
+- If you decode `frame_bytes` / tactile JPEG payloads yourself using a standard decoder such as PIL, the **red and blue channels will be swapped** (BGR-like ordering). See [Protocol §6.2.1](docs/policy_a_standard_protocol.md).
 
-### 可选触觉字段（`new_obs["tactile"]`）
+### Optional Tactile Fields (`new_obs["tactile"]`)
 
-触觉任务时，bridge 会额外写入：
+For tactile tasks, the bridge also populates the following fields:
 
-- `tactile[role]`：每路 pad 的字段字典（常见 key：`rectify` / `force` / `wrench_6d`，扩展还有 `marker2d` / `mesh3dflow`）
-- `tactile_profile`：`tactile_raw`（保证 `rectify`）或 `tactile_derived`（保证 `force` + `wrench_6d`）等
-- `tactile_history[role]`：可选历史栈，时间维在前
+- `tactile[role]`: A dictionary of fields for each tactile pad. Common keys include `rectify` / `force` / `wrench_6d`; extended fields include `marker2d` / `mesh3dflow`.
+- `tactile_profile`: Profiles such as `tactile_raw` (guarantees `rectify`) or `tactile_derived` (guarantees `force` + `wrench_6d`).
+- `tactile_history[role]`: An optional history stack with time as the leading dimension.
 
-线协议 `field_type`（如 `rectify_bgr`、`force_xyz`）与 legacy key 的完整对照、role 命名约定见 [A 端标准协议 §6.5](docs/policy_a_standard_protocol.md)。注意：`rectify_bgr` 是 wire 名；bridge 解出后的 `rectify` 按 RGB 用。
+For the complete mapping between wire-protocol `field_type` values (such as `rectify_bgr` and `force_xyz`) and legacy keys, as well as role naming conventions, see [Side A Standard Protocol §6.5](docs/policy_a_standard_protocol.md). Note that `rectify_bgr` is the wire-protocol name; the decoded `rectify` image from the bridge must be treated as RGB.
 
-## 文档
+## Documentation
 
-- [A 端标准协议](docs/policy_a_standard_protocol.md)（含触觉字段说明）
-- [A 端标准协议（纯视觉）](docs/policy_a_standard_protocol_vision_only.md)
-- [新 Policy 接入指南](docs/new_policy_integration.md)
+- [Side A Standard Protocol](docs/policy_a_standard_protocol.md) (including tactile field descriptions)
+- [Side A Standard Protocol (Vision Only)](docs/policy_a_standard_protocol_vision_only.md)
+- [New Policy Integration Guide](docs/new_policy_integration.md)
 - [Hub API](docs/wa-hub-v1-api.md)
 
-## 本地冒烟
+## Local Smoke Test
 
 ```bash
-# 加载并 infer 一次
+# Load the policy and run inference once
 python -c "
 from real_world_benchmark.policy_loader import load_policy
 import numpy as np

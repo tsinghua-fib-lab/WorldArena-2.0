@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /path/to/your/code
+# Resolve bundled scripts and relative data paths from this module.
+MODULE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd -- "$MODULE_ROOT"
+export PYTHONPATH="${MODULE_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
 
-# Eight-GPU training launcher for tactile multiview fine-tuning.
-# Override env vars before running if needed.
-export PATH="/path/to/your/conda/env/bin:$PATH"
-export PYTHONPATH="/path/to/your/code:${PYTHONPATH:-}"
-
-CHECKPOINT_DIR="${CHECKPOINT_DIR:-/path/to/your/checkpoint_dir}"
-OUTPUT_DIR="${OUTPUT_DIR:-/path/to/your/output_dir}"
-DATA_ROOT="${DATA_ROOT:-/path/to/your/data}"
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-checkpoints/Wan2.2-TI2V-5B}"
+DATA_ROOT="${DATA_ROOT:-data/UniVTAC}"
+OUTPUT_DIR="${OUTPUT_DIR:-outputs/stage1}"
 PRETRAINED_SOURCE="${PRETRAINED_SOURCE:-wan}"
-PRETRAINED_CHECKPOINT_PATH="${PRETRAINED_CHECKPOINT_PATH:-/path/to/your/pretrained_checkpoint.pt}"
+PRETRAINED_CHECKPOINT_PATH="${PRETRAINED_CHECKPOINT_PATH:-checkpoints/stage1.pt}"
 
 # Optional: choose which GPUs to use.
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"

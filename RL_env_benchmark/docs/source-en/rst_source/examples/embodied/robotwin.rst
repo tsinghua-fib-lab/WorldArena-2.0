@@ -208,7 +208,7 @@ RoboTwin Assets are asset files required by the RoboTwin environment and need to
    git clone https://github.com/RoboTwin-Platform/RoboTwin.git -b RLinf_support
    
    # 2. Download and extract Assets files
-   bash script/_download_assets.sh
+   (cd RoboTwin && bash script/_download_assets.sh)
 
 
 Model Download

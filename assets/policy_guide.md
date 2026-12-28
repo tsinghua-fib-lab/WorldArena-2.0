@@ -269,25 +269,16 @@ class Policy:
 
 ### 4.3 Starting the Example Policy
 
-A startup script named `start_policy_worker.sh` is provided in the `track3_example/` directory:
+Run all commands from the repository root after installing the dependencies in Section 9. Save the example in Section 4.1 or 4.2 as `dummy_policy_agilex.py` or `dummy_policy_franka.py` for local testing. For an evaluation, set `POLICY_FILE` to the path of your own policy relative to the repository root, `HUB_POLICY_URL` to the full URL supplied by the organizers, and `POLICY_ID` to your assigned worker key.
+
+Use the [policy entry point](../real_world_benchmark/serve_policy_worldarena.py) to start the worker. See the [integration guide](../real_world_benchmark/README.md) for the module layout.
 
 ```bash
-cd track3_example
-bash start_policy_worker.sh
+python -m real_world_benchmark.serve_policy_worldarena \
+  "${POLICY_FILE:?Set POLICY_FILE to your policy file}" \
+  --hub-url "${HUB_POLICY_URL:?Set the full Hub URL ending in /policy}" \
+  --worker-key "${POLICY_ID:?Set your assigned worker key}"
 ```
-
-Or manually:
-
-```bash
-export PYTHONPATH="${PYTHONPATH}:$(pwd)"
-
-python serve_policy_worldarena.py \
-  ./dummy_policy.py \
-  --hub-url <PENDING_HUB_GATEWAY_URL>/policy \
-  --worker-key <PENDING_POLICY_ID>
-```
-
-`<PENDING_POLICY_ID>` must match the corresponding `benchmark_runner` configuration on our Machine B. Use the dummy policy that matches the assigned platform action format.
 
 ---
 
@@ -313,20 +304,7 @@ The `worker-key` used when Machine A registers with the Hub must exactly match t
 
 ## 7. Services That Must Remain Running
 
-The participating team only needs to keep one process running on Machine A. From the `track3_example/` directory, run:
-
-```bash
-bash start_policy_worker.sh
-```
-
-Alternatively, run the following command manually:
-
-```bash
-python serve_policy_worldarena.py \
-  ./dummy_policy.py \
-  --hub-url <PENDING_HUB_GATEWAY_URL>/policy \
-  --worker-key <PENDING_POLICY_ID>
-```
+Keep the worker started in Section 4.3 running on Machine A throughout the evaluation.
 
 This process will:
 
@@ -337,26 +315,15 @@ This process will:
 
 Machine A **does not need to expose any inbound ports**. All communication is initiated outbound from Machine A to the Hub.
 
-### 7.1 Local Self-Check: Starting a Dummy Hub for Machine B
+### 7.1 Local policy check
 
-To simulate Machine B locally for testing or debugging, start the local dummy Hub from the `track3_example/` directory:
-
-```bash
-bash start_hub.sh
-```
-
-The default listening addresses are:
-
-- Policy port: `127.0.0.1:18000`
-- Robot port: `127.0.0.1:19000`
-
-Then, in another terminal, connect the policy Worker to the local Hub:
+Run the [policy template](../real_world_benchmark/examples/policy_template/policy.py) from the repository root. It uses a mock observation and runs without a Hub or a robot.
 
 ```bash
-export HUB_GATEWAY_URL=http://127.0.0.1:18000
-export POLICY_ID=dummy_local
-bash start_policy_worker.sh
+python -m real_world_benchmark.examples.policy_template.policy
 ```
+
+The organizers host the Hub separately. For an end-to-end check, use the assigned URL and worker key as described in the [Hub protocol](../real_world_benchmark/docs/wa-hub-v1-api.md).
 
 ---
 
@@ -388,10 +355,10 @@ pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorc
 
 ### 9.3 Installing Other Dependencies
 
-A `requirements.txt` file exported from the evaluation environment is provided in the `track3_example/` directory. Run the following command from that directory:
+Install the [policy dependencies](../real_world_benchmark/requirements-a.txt) from the repository root.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r real_world_benchmark/requirements-a.txt
 ```
 
 ---

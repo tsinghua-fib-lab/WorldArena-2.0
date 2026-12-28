@@ -137,8 +137,8 @@ ws://<policy-host>:8000
 
 代码实现参考：
 
-- [worldarena/policy_remote.py](/workspace/Johnny/real_world_benchmark/worldarena/policy_remote.py)
-- [worldarena/serde.py](/workspace/Johnny/real_world_benchmark/worldarena/serde.py)
+- [worldarena/policy_remote.py](../worldarena/policy_remote.py)
+- [worldarena/serde.py](../worldarena/serde.py)
 
 ## 5. Policy 端 RPC
 
@@ -668,7 +668,7 @@ force_hist = hist.get("force")    # (T, 35, 20, 3) 或缺失
 
 完整 Hub API 参考：
 
-- [docs/wa-hub-v1-api.md](/workspace/Johnny/real_world_benchmark/docs/wa-hub-v1-api.md)
+- [docs/wa-hub-v1-api.md](wa-hub-v1-api.md)
 
 本节仅列出策略侧必须实现的最小接口集合。
 
@@ -779,14 +779,16 @@ force_hist = hist.get("force")    # (T, 35, 20, 3) 或缺失
 
 编码逻辑参考：
 
-- [worldarena/hub_json.py](/workspace/Johnny/real_world_benchmark/worldarena/hub_json.py)
+- [worldarena/hub_json.py](../worldarena/hub_json.py)
 
 ## 11. 启动方式
+
+请在 [real_world_benchmark](../) 目录下运行命令。将 `POLICY_FILE` 设为相对此目录的策略文件路径。用 [示例策略](../examples/policy_template/policy.py) 做本地检查时，可设置 `POLICY_FILE=examples/policy_template/policy.py`。接入 Hub 还需要主办方分配的网关地址和策略 ID。
 
 ### 11.1 WebSocket 模式
 
 ```bash
-python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
+python -m real_world_benchmark.serve_policy_worldarena "${POLICY_FILE:?请设置策略文件路径}" \
   --host 0.0.0.0 \
   --port 8000
 ```
@@ -794,9 +796,9 @@ python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
 ### 11.2 Hub 模式
 
 ```bash
-python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
-  --hub-url https://<gateway>/policy \
-  --worker-key <policy_id>
+python -m real_world_benchmark.serve_policy_worldarena "${POLICY_FILE:?请设置策略文件路径}" \
+  --hub-url "${HUB_POLICY_URL:?请设置完整的策略网关地址}" \
+  --worker-key "${POLICY_ID:?请设置策略 ID}"
 ```
 
 ### 11.3 禁用 legacy bridge
@@ -804,7 +806,7 @@ python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
 如策略服务仅接受 canonical `ObservationPacket`，可禁用 legacy bridge：
 
 ```bash
-python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
+python -m real_world_benchmark.serve_policy_worldarena "${POLICY_FILE:?请设置策略文件路径}" \
   --no-legacy-bridge
 ```
 
@@ -835,13 +837,13 @@ python -m real_world_benchmark.serve_policy_worldarena /path/to/policy.py \
 
 ## 13. 仓库内相关实现位置
 
-- 协议常量：[worldarena/protocol.py](/workspace/Johnny/real_world_benchmark/worldarena/protocol.py)
-- 策略 WebSocket 协议：[worldarena/policy_remote.py](/workspace/Johnny/real_world_benchmark/worldarena/policy_remote.py)
-- Legacy bridge：[worldarena/bridges/legacy_policy.py](/workspace/Johnny/real_world_benchmark/worldarena/bridges/legacy_policy.py)
-- 启动入口：[serve_policy_worldarena.py](/workspace/Johnny/real_world_benchmark/serve_policy_worldarena.py)
-- Hub worker：[worldarena/hub_policy_worker.py](/workspace/Johnny/real_world_benchmark/worldarena/hub_policy_worker.py)
-- Canonical schema：[worldarena/schema.py](/workspace/Johnny/real_world_benchmark/worldarena/schema.py)
-- Hub API 文档：[docs/wa-hub-v1-api.md](/workspace/Johnny/real_world_benchmark/docs/wa-hub-v1-api.md)
+- 协议常量：[worldarena/protocol.py](../worldarena/protocol.py)
+- 策略 WebSocket 协议：[worldarena/policy_remote.py](../worldarena/policy_remote.py)
+- Legacy bridge：[worldarena/bridges/legacy_policy.py](../worldarena/bridges/legacy_policy.py)
+- 启动入口：[serve_policy_worldarena.py](../serve_policy_worldarena.py)
+- Hub worker：[worldarena/hub_policy_worker.py](../worldarena/hub_policy_worker.py)
+- Canonical schema：[worldarena/schema.py](../worldarena/schema.py)
+- Hub API 文档：[docs/wa-hub-v1-api.md](wa-hub-v1-api.md)
 
 ## 14. 接入结论
 

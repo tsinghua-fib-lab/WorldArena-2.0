@@ -1082,7 +1082,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser.add_argument("--use_deepspeed", action="store_true")
     parser.add_argument(
-        "--deepspeed_config", type=str, default="train/deepspeed_zero2.json"
+        "--deepspeed_config", type=str, default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "deepspeed_zero2.json")
     )
 
     parser.add_argument("--use_fp16", action="store_true")

@@ -339,9 +339,9 @@ clone_or_reuse_repo() {
 #=======================EMBODIED INSTALLERS=======================
 install_common_embodied_deps() {
     uv sync --extra embodied --active $NO_INSTALL_RLINF_CMD
-    uv pip install -r $SCRIPT_DIR/embodied/envs/common.txt
+    uv pip install -r "$SCRIPT_DIR/embodied/envs/common.txt"
     if [ "$NO_ROOT" -eq 0 ]; then
-        bash $SCRIPT_DIR/embodied/sys_deps.sh
+        bash "$SCRIPT_DIR/embodied/sys_deps.sh"
     fi
     {
         echo "export NVIDIA_DRIVER_CAPABILITIES=all"
@@ -533,7 +533,7 @@ EOF
     cp -r "$VENV_DIR/lib/python${py_major_minor}/site-packages/openpi/models_pytorch/transformers_replace/"* \
         "$VENV_DIR/lib/python${py_major_minor}/site-packages/transformers/"
     
-    bash $SCRIPT_DIR/embodied/download_assets.sh --assets openpi
+    bash "$SCRIPT_DIR/embodied/download_assets.sh" --assets openpi
     uv pip uninstall pynvml || true
 }
 
@@ -582,7 +582,7 @@ install_gr00t_model() {
     local gr00t_path
     gr00t_path=$(clone_or_reuse_repo GR00T_PATH "$VENV_DIR/gr00t" https://github.com/RLinf/Isaac-GR00T.git)
     uv pip install -e "$gr00t_path" --no-deps
-    uv pip install -r $SCRIPT_DIR/embodied/models/gr00t.txt
+    uv pip install -r "$SCRIPT_DIR/embodied/models/gr00t.txt"
     case "$ENV_NAME" in
         maniskill_libero)
             install_maniskill_libero_env
@@ -634,7 +634,7 @@ install_lingbot_vla_model() {
     uv pip install -e $lingbotvla_dir/lingbotvla/models/vla/vision_models/MoGe --no-deps
 
     uv pip install git+${GITHUB_PREFIX}https://github.com/huggingface/lerobot.git@0cf864870cf29f4738d3ade893e6fd13fbd7cdb5
-    uv pip install -r $SCRIPT_DIR/embodied/models/lingbotvla.txt
+    uv pip install -r "$SCRIPT_DIR/embodied/models/lingbotvla.txt"
 
     case "$ENV_NAME" in
         robotwin)
@@ -655,7 +655,7 @@ install_dreamzero_model() {
             create_and_sync_venv
             install_common_embodied_deps
             install_maniskill_libero_env
-            uv pip install -r $SCRIPT_DIR/embodied/models/dreamzero.txt
+            uv pip install -r "$SCRIPT_DIR/embodied/models/dreamzero.txt"
             install_flash_attn
             ;;
         *)
@@ -671,7 +671,7 @@ install_env_only() {
             uv sync --extra franka --active $NO_INSTALL_RLINF_CMD
             if [ "$SKIP_ROS" -ne 1 ]; then
                 if [ "$NO_ROOT" -eq 0 ]; then
-                    bash $SCRIPT_DIR/embodied/ros_install.sh
+                    bash "$SCRIPT_DIR/embodied/ros_install.sh"
                 fi
                 install_franka_env
             fi
@@ -703,7 +703,7 @@ install_maniskill_libero_env() {
     uv pip install git+${GITHUB_PREFIX}https://github.com/haosulab/ManiSkill.git@v3.0.0b22
 
     # Maniskill assets
-    bash $SCRIPT_DIR/embodied/download_assets.sh --assets maniskill
+    bash "$SCRIPT_DIR/embodied/download_assets.sh" --assets maniskill
 }
 
 install_liberopro_env() {
@@ -873,7 +873,7 @@ install_robotwin_env() {
     uv pip install git+${GITHUB_PREFIX}https://github.com/NVlabs/curobo.git  --no-build-isolation
 
     # patch sapien and mplib for robotwin
-    SAPIEN_LOCATION=$(uv pip show sapien | grep 'Location' | awk '{print $2}')/sapien
+    SAPIEN_LOCATION=$(uv pip show sapien | sed -n 's/^Location: *//p')/sapien
     # Adjust some code in wrapper/urdf_loader.py
     URDF_LOADER=$SAPIEN_LOCATION/wrapper/urdf_loader.py
     # ----------- before -----------
@@ -894,9 +894,9 @@ install_robotwin_env() {
     # 672         if os.path.isfile(srdf_file):
     # 673             with open(srdf_file, "r", encoding="utf-8") as f:
     # 674                 self.ignore_pairs = self.parse_srdf(f.read())
-    sed -i -E 's/("r")(\))( as)/\1, encoding="utf-8") as/g' $URDF_LOADER
+    sed -i -E 's/("r")(\))( as)/\1, encoding="utf-8") as/g' "$URDF_LOADER"
 
-    MPLIB_LOCATION=$(uv pip show mplib | grep 'Location' | awk '{print $2}')/mplib
+    MPLIB_LOCATION=$(uv pip show mplib | sed -n 's/^Location: *//p')/mplib
     # Adjust some code in planner.py
     # ----------- before -----------
     # 807             if np.linalg.norm(delta_twist) < 1e-4 or collide or not within_joint_limit:
@@ -905,7 +905,7 @@ install_robotwin_env() {
     # 807             if np.linalg.norm(delta_twist) < 1e-4 or not within_joint_limit:
     # 808                 return {"status": "screw plan failed"}
     PLANNER=$MPLIB_LOCATION/planner.py
-    sed -i -E 's/(if np.linalg.norm\(delta_twist\) < 1e-4 )(or collide )(or not within_joint_limit:)/\1\3/g' $PLANNER
+    sed -i -E 's/(if np.linalg.norm\(delta_twist\) < 1e-4 )(or collide )(or not within_joint_limit:)/\1\3/g' "$PLANNER"
 }
 
 install_frankasim_env() {
@@ -940,7 +940,7 @@ install_opensora_world_model() {
     uv pip install -e "$opensora_dir"
     
     # Install opensora dependencies
-    uv pip install -r $SCRIPT_DIR/embodied/models/opensora.txt
+    uv pip install -r "$SCRIPT_DIR/embodied/models/opensora.txt"
     uv pip install git+${GITHUB_PREFIX}https://github.com/fangqi-Zhu/TensorNVMe.git --no-build-isolation
     echo "export LD_LIBRARY_PATH=~/.tensornvme/lib:\$LD_LIBRARY_PATH" >> "$VENV_DIR/bin/activate"
     install_apex
@@ -950,7 +950,7 @@ install_wan_world_model() {
     local wan_dir
     wan_dir=$(clone_or_reuse_repo WAN_PATH "$VENV_DIR/wan" https://github.com/RLinf/diffsynth-studio.git)
     uv pip install -e "$wan_dir"
-    uv pip install -r $SCRIPT_DIR/embodied/models/wan.txt
+    uv pip install -r "$SCRIPT_DIR/embodied/models/wan.txt"
 }
 
 #=======================AGENTIC INSTALLER=======================
@@ -968,7 +968,7 @@ install_agentic() {
 
     # If TEST_BUILD is 1, skip installing megatron.txt
     if [ "$TEST_BUILD" -ne 1 ]; then
-        uv pip install -r $SCRIPT_DIR/agentic/megatron.txt --no-build-isolation
+        uv pip install -r "$SCRIPT_DIR/agentic/megatron.txt" --no-build-isolation
     fi
 
     install_apex
@@ -982,7 +982,7 @@ install_docs() {
     uv sync --extra agentic-vllm --active $NO_INSTALL_RLINF_CMD
     uv sync --extra agentic-sglang --inexact --active $NO_INSTALL_RLINF_CMD
     uv sync --extra embodied --active --inexact $NO_INSTALL_RLINF_CMD
-    uv pip install -r $SCRIPT_DIR/docs/requirements.txt
+    uv pip install -r "$SCRIPT_DIR/docs/requirements.txt"
     uv pip uninstall pynvml || true
 }
 

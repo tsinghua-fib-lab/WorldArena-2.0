@@ -1,7 +1,7 @@
 # Track 3: Real-Robot Manipulation
-**[中文文档](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track3_description_cn.md)**
+**[中文文档](./track3_description_cn.md)**
 
-**[English Document](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/track3_description.md)**
+**[English Document](./track3_description.md)**
 ## Overview
 
 Track 3 is the **real-robot task track** of the WorldArena benchmark. Participating teams deploy policies on physical robots and are evaluated by the **success rate** of completing the target manipulation.
@@ -226,4 +226,4 @@ We rate each task on a scale of **1 (easiest) to 10 (hardest)** based on the req
   - AgileX → **14D joint / qpos** (`joint_absolute`)
   - Franka → **8D endpose** (`end_pose_base`)
 - Policies should be robust to real-world sensory noise, latency, and partial observability.
-- See [policy_guide.md](https://github.com/WorldArena2/WorldArena-2.0/blob/main/assets/policy_guide.md) for the policy Worker interface, per-platform observation schemas, and deployment instructions.
+- See [policy_guide.md](./policy_guide.md) for the policy Worker interface, per-platform observation schemas, and deployment instructions.

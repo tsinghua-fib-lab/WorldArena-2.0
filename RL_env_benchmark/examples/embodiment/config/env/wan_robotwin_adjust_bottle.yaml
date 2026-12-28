@@ -48,8 +48,8 @@ print_chunk_rewards: False
 
 reward_model:
   type: RoboTwinT5CrossAttn
-  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,/path/to/robotwin_reward_model.pth}
-  t5_model_name: ${oc.env:T5_MODEL_PATH,/path/to/t5-base}
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,${oc.env:REPO_PATH,.}/checkpoints/robotwin_reward_model.pth}
+  t5_model_name: ${oc.env:T5_MODEL_PATH,${oc.env:REPO_PATH,.}/checkpoints/t5-base}
 
   # Alternative:
   # type: LPIPSLastFrameRewardModel

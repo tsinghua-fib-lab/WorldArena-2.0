@@ -32,7 +32,7 @@ video_cfg:
 
 enable_offload: False
 
-wan_wm_hf_ckpt_path: ${oc.env:WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT,/path/to/RLinf-Wan-RobotWin-AdjustBottle}
+wan_wm_hf_ckpt_path: ${oc.env:WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT,${oc.env:REPO_PATH,.}/checkpoints/RLinf-Wan-RobotWin-AdjustBottle}
 
 VAE_path: ${.wan_wm_hf_ckpt_path}/Wan2.2_VAE.pth
 model_path: ${.wan_wm_hf_ckpt_path}/dit_model.safetensors
@@ -52,5 +52,5 @@ print_chunk_rewards: True
 
 reward_model:
   type: RoboTwinT5CrossAttn
-  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,/path/to/robotwin_reward_model.pth}
-  t5_model_name: ${oc.env:T5_MODEL_PATH,/path/to/t5-base}
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,${oc.env:REPO_PATH,.}/checkpoints/robotwin_reward_model.pth}
+  t5_model_name: ${oc.env:T5_MODEL_PATH,${oc.env:REPO_PATH,.}/checkpoints/t5-base}
